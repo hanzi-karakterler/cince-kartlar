@@ -48,8 +48,9 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
  <div class="section"><h2>Cümle kartlarım</h2><div id="sentenceList" class="muted">Cümleler yükleniyor…</div></div>
 </section>
 <section class="panel" id="analyzer">
- <div class="section"><h2>Çince metin</h2><p class="muted">Metni yapıştır. Yapay zekâ kelimeleri bağlam içinde ayırır; pinyin, Türkçe anlam, HSK seviyesi ve kaynak cümleyi çıkarır. Mevcut kartlarındaki kelimeleri atlar.</p><textarea class="field" id="analysisText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><button class="btn primary" id="analyzeText">Metni analiz et</button><p class="tiny" id="analysisStatus"></p></div>
- <div class="section"><h2>Yeni kelime adayları</h2><p class="muted">Yeni kelime adaylarının bilgilerini kontrol edip kartlarına ekleyebilirsin. AI servisini etkinleştirmek için kurulum adımlarını tamamlamalısın.</p><div id="analysisResults" class="muted">Henüz analiz yapılmadı.</div></div>
+ <div class="section"><h2>Çince metin</h2><p class="muted">Metni yapıştır veya UTF-8 .txt / .md dosyası yükle. Yapay zekâ kelimeleri, cümleleri, pinyinleri, Türkçe anlamları ve HSK seviyelerini çıkarır.</p><textarea class="field" id="analysisText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><label class="muted" for="analysisFile">Dosyadan metin yükle (.txt, .md)</label><input class="field" id="analysisFile" type="file" accept=".txt,.md,text/plain,text/markdown"><p class="tiny" id="fileStatus"></p><button class="btn primary" id="analyzeText">Metni analiz et</button><p class="tiny" id="analysisStatus"></p></div>
+ <div class="section"><h2>Yeni kelime adayları</h2><div id="analysisResults" class="muted">Henüz analiz yapılmadı.</div></div>
+ <div class="section"><h2>Metinden oluşturulan cümle kartları</h2><p class="muted">Yapay zekânın seçtiği öğretici cümleleri kontrol edip cümle kartlarına ekleyebilirsin.</p><div id="analysisSentences" class="muted">Henüz cümle üretilmedi.</div></div>
 </section>
 <section class="panel" id="stats">
  <div class="stats"><div class="stat"><small>Toplam</small><strong id="sTotal">0</strong></div><div class="stat"><small>Vadesi gelen</small><strong id="sDue">0</strong></div><div class="stat"><small>Öğrenilmiş</small><strong id="sLearned">0</strong></div></div>
@@ -109,20 +110,26 @@ $('saveSentence').onclick=async()=>{
  try{const {data,error}=await supabase.from('sentence_cards').insert({user_id:user.id,chinese_sentence,pinyin,turkish}).select().single();if(error)throw error;sentenceRows.unshift(data);renderSentences();$('sentenceZh').value=$('sentencePy').value=$('sentenceTr').value='';$('sentenceStatus').textContent='Cümle kartı kaydedildi ve buluta eşitlendi.'}
  catch(e){$('sentenceStatus').textContent='Kaydedilemedi: '+e.message}
 };
+$('analysisFile').addEventListener('change',async(e)=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!/\\.(txt|md)$/i.test(file.name)){ $('fileStatus').textContent='Lütfen .txt veya .md dosyası seç.';e.target.value='';return}
+ try{const text=await file.text();$('analysisText').value=text;$('fileStatus').textContent=file.name+' yüklendi ('+text.length+' karakter).'}
+ catch(err){$('fileStatus').textContent='Dosya okunamadı: '+err.message}
+});
 $('analyzeText').onclick=async()=>{
- const raw=$('analysisText').value.trim(),out=$('analysisResults');
- out.innerHTML='';
- if(!raw){$('analysisStatus').textContent='Önce bir Çince metin yapıştır.';return}
+ const raw=$('analysisText').value.trim(),out=$('analysisResults'),sentenceOut=$('analysisSentences');
+ out.innerHTML='';sentenceOut.innerHTML='';
+ if(!raw){$('analysisStatus').textContent='Önce metin yapıştır veya dosya yükle.';return}
  if(!/[\\u3400-\\u9fff]/.test(raw)){$('analysisStatus').textContent='Metinde Çince karakter bulunamadı.';return}
- $('analyzeText').disabled=true;$('analysisText').disabled=true;
- $('analysisStatus').textContent='Metin yapay zekâ ile inceleniyor…';
+ $('analyzeText').disabled=true;$('analysisText').disabled=true;$('analysisFile').disabled=true;
+ $('analysisStatus').textContent='Yapay zekâ kelimeleri ve örnek cümleleri hazırlıyor…';
  try{
   const knownWords=rows.map(x=>x.hanzi).filter(Boolean);
   const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{text:raw,knownWords}});
   if(error)throw error;
   const candidates=(data?.words||[]).filter(x=>x.word&&!knownWords.includes(x.word));
   $('analysisStatus').textContent=(data?.words?.length||0)+' kelime incelendi; '+candidates.length+' yeni kelime adayı bulundu.';
-  if(!candidates.length){out.textContent='Yeni kelime adayı bulunamadı.';return}
+  if(!candidates.length)out.textContent='Yeni kelime adayı bulunamadı.';
   candidates.forEach((item,i)=>{
    const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';
    const title=document.createElement('b');title.textContent=item.word;
@@ -131,16 +138,22 @@ $('analyzeText').onclick=async()=>{
    const py=document.createElement('input');py.className='field';py.value=item.pinyin||'';py.placeholder='Pinyin';
    const tr=document.createElement('input');tr.className='field';tr.value=item.turkish||'';tr.placeholder='Türkçe anlamı';
    const save=document.createElement('button');save.className='btn primary';save.textContent='Kelime kartıma ekle';
-   save.onclick=async()=>{
-    if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamı gerekli.');return}
-    try{const card={id:crypto.randomUUID(),hanzi:item.word,pinyin:py.value.trim(),turkish:tr.value.trim(),due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);save.disabled=true;save.textContent='Eklendi';render()}
-    catch(e){alert('Kart eklenemedi: '+e.message)}
-   };
+   save.onclick=async()=>{if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamı gerekli.');return}try{const card={id:crypto.randomUUID(),hanzi:item.word,pinyin:py.value.trim(),turkish:tr.value.trim(),due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);save.disabled=true;save.textContent='Eklendi';render()}catch(e){alert('Kart eklenemedi: '+e.message)}};
    wrap.append(title,meta,context,py,tr,save);out.append(wrap);
   });
- }catch(e){
-  $('analysisStatus').textContent='AI analiz servisine ulaşılamadı: '+(e.message||e)+'. Kurulum adımlarını tamamlamak gerekiyor.';
- }finally{$('analyzeText').disabled=false;$('analysisText').disabled=false}
+  const sentences=data?.sentences||[];
+  if(!sentences.length)sentenceOut.textContent='Bu metinden cümle kartı önerisi çıkmadı.';
+  sentences.forEach(item=>{
+   const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';
+   const zh=document.createElement('b');zh.textContent=item.chinese_sentence||'';
+   const py=document.createElement('div');py.className='muted';py.textContent=item.pinyin||'';
+   const tr=document.createElement('div');tr.textContent=item.turkish||'';
+   const save=document.createElement('button');save.className='btn primary';save.textContent='Cümle kartlarıma ekle';
+   save.onclick=async()=>{if(!item.chinese_sentence||!item.pinyin||!item.turkish){alert('Cümle bilgileri eksik.');return}try{const {data,error}=await supabase.from('sentence_cards').insert({user_id:user.id,chinese_sentence:item.chinese_sentence,pinyin:item.pinyin,turkish:item.turkish}).select().single();if(error)throw error;sentenceRows.unshift(data);renderSentences();save.disabled=true;save.textContent='Eklendi'}catch(e){alert('Cümle eklenemedi: '+e.message)}};
+   wrap.append(zh,py,tr,save);sentenceOut.append(wrap);
+  });
+ }catch(e){$('analysisStatus').textContent='AI analiz servisine ulaşılamadı: '+(e.message||e)+'.'}
+ finally{$('analyzeText').disabled=false;$('analysisText').disabled=false;$('analysisFile').disabled=false}
 };
 async function loadData(){
  showApp();$('connection').textContent='Bulut bağlı';notify('Buluttan veriler alınıyor…');
