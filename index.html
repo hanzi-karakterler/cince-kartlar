@@ -48,7 +48,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
  <div class="section"><h2>Cümle kartlarım</h2><div id="sentenceList" class="muted">Cümleler yükleniyor…</div></div>
 </section>
 <section class="panel" id="analyzer">
- <div class="section"><h2>Çince metin</h2><p class="muted">Metni yapıştır veya UTF-8 .txt / .md dosyası yükle. Yapay zekâ kelimeleri, cümleleri, pinyinleri, Türkçe anlamları ve HSK seviyelerini çıkarır.</p><textarea class="field" id="analysisText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><label class="muted" for="analysisFile">Dosyadan metin yükle (.txt, .md)</label><input class="field" id="analysisFile" type="file" accept=".txt,.md,text/plain,text/markdown"><p class="tiny" id="fileStatus"></p><button class="btn primary" id="analyzeText">Metni analiz et</button><p class="tiny" id="analysisStatus"></p></div>
+ <div class="section"><h2>Çince metin</h2><p class="muted">Metni yapıştır veya TXT, Markdown, CSV, TSV, PDF ya da Word (.docx) dosyası yükle. Yapay zekâ kayıtlı kelimelerini ve cümlelerini hatırlayarak yalnızca yeni kelimeleri önerir.</p><textarea class="field" id="analysisText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><label class="muted" for="analysisFile">Dosyadan metin yükle (.txt, .md, .csv, .tsv, .pdf, .docx)</label><input class="field" id="analysisFile" type="file" accept=".txt,.md,.csv,.tsv,.pdf,.docx,text/plain,text/markdown,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><p class="tiny" id="fileStatus"></p><button class="btn primary" id="analyzeText">Metni analiz et</button><p class="tiny" id="analysisStatus"></p></div>
  <div class="section"><h2>Yeni kelime adayları</h2><div id="analysisResults" class="muted">Henüz analiz yapılmadı.</div></div>
  <div class="section"><h2>Metinden oluşturulan cümle kartları</h2><p class="muted">Yapay zekânın seçtiği öğretici cümleleri kontrol edip cümle kartlarına ekleyebilirsin.</p><div id="analysisSentences" class="muted">Henüz cümle üretilmedi.</div></div>
 </section>
@@ -64,6 +64,8 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { FSRS, createEmptyCard, Rating, generatorParameters } from 'https://esm.sh/ts-fsrs@5.2.3';
+import * as pdfjsLib from 'https://esm.sh/pdfjs-dist@4.10.38';
+import mammoth from 'https://esm.sh/mammoth@1.9.0';
 const $=id=>document.getElementById(id);
 const cfg=window.APP_CONFIG||{};
 let supabase=null,user=null,rows=[],queue=[],index=0,face=0,deckFilter='all',isSignup=false;
@@ -120,11 +122,21 @@ $('saveSentence').onclick=async()=>{
  try{const {data,error}=await supabase.from('sentence_cards').insert({user_id:user.id,chinese_sentence,pinyin,turkish}).select().single();if(error)throw error;sentenceRows.unshift(data);renderSentences();$('sentenceZh').value=$('sentencePy').value=$('sentenceTr').value='';$('sentenceStatus').textContent='Cümle kartı kaydedildi ve buluta eşitlendi.'}
  catch(e){$('sentenceStatus').textContent='Kaydedilemedi: '+e.message}
 };
+async function extractUploadedText(file){
+ const ext=file.name.split('.').pop().toLowerCase();
+ if(['txt','md','csv','tsv'].includes(ext))return await file.text();
+ if(ext==='docx'){const ab=await file.arrayBuffer();const result=await mammoth.extractRawText({arrayBuffer:ab});return result.value||''}
+ if(ext==='pdf'){
+  const ab=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:ab}).promise;let pages=[];
+  for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const content=await page.getTextContent();pages.push(content.items.map(x=>x.str||'').join(' '))}
+  return pages.join('\n');
+ }
+ throw new Error('Desteklenmeyen dosya biçimi.');
+}
 $('analysisFile').addEventListener('change',async(e)=>{
  const file=e.target.files?.[0];if(!file)return;
- if(!/\\.(txt|md)$/i.test(file.name)){ $('fileStatus').textContent='Lütfen .txt veya .md dosyası seç.';e.target.value='';return}
- try{const text=await file.text();$('analysisText').value=text;$('fileStatus').textContent=file.name+' yüklendi ('+text.length+' karakter).'}
- catch(err){$('fileStatus').textContent='Dosya okunamadı: '+err.message}
+ try{const text=await extractUploadedText(file);if(!text.trim())throw new Error('Dosyada okunabilir metin bulunamadı. PDF taranmış görüntü olabilir.');$('analysisText').value=text;$('fileStatus').textContent=file.name+' yüklendi ('+text.length+' karakter).'}
+ catch(err){$('fileStatus').textContent='Dosya okunamadı: '+err.message;e.target.value=''}
 });
 $('analyzeText').onclick=async()=>{
  const raw=$('analysisText').value.trim(),out=$('analysisResults'),sentenceOut=$('analysisSentences');
@@ -135,9 +147,11 @@ $('analyzeText').onclick=async()=>{
  $('analysisStatus').textContent='Yapay zekâ kelimeleri ve örnek cümleleri hazırlıyor…';
  try{
   const knownWords=rows.map(x=>x.hanzi).filter(Boolean);
-  const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{text:raw,knownWords}});
+  const knownSentences=sentenceRows.map(x=>x.chinese_sentence).filter(Boolean);
+  const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{text:raw,knownWords,knownSentences}});
   if(error)throw error;
-  const candidates=(data?.words||[]).filter(x=>x.word&&!knownWords.includes(x.word));
+  const knownSet=new Set(knownWords.map(x=>x.trim()));
+  const candidates=(data?.words||[]).filter(x=>x.word&&!knownSet.has(x.word.trim()));
   $('analysisStatus').textContent=(data?.words?.length||0)+' kelime incelendi; '+candidates.length+' yeni kelime adayı bulundu.';
   if(!candidates.length)out.textContent='Yeni kelime adayı bulunamadı.';
   const setNames=[...new Set([...rows.map(x=>x.deck_name).filter(Boolean),...studySets.map(x=>x.name)])];
@@ -153,7 +167,8 @@ $('analyzeText').onclick=async()=>{
    save.onclick=async()=>{if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamı gerekli.');return}try{const card={id:crypto.randomUUID(),hanzi:item.word,pinyin:py.value.trim(),turkish:tr.value.trim(),deck_name:setSelect.value||null,due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);save.disabled=true;save.textContent='Eklendi';render()}catch(e){alert('Kart eklenemedi: '+e.message)}};
    wrap.append(title,meta,context,py,tr,setSelect,save);out.append(wrap);
   });
-  const sentences=data?.sentences||[];
+  const knownSentenceSet=new Set(knownSentences.map(x=>x.trim()));
+  const sentences=(data?.sentences||[]).filter(x=>x.chinese_sentence&&!knownSentenceSet.has(x.chinese_sentence.trim()));
   if(!sentences.length)sentenceOut.textContent='Bu metinden cümle kartı önerisi çıkmadı.';
   sentences.forEach(item=>{
    const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';
