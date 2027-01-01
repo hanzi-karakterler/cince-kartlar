@@ -303,7 +303,7 @@ function renderImportPreview(){
  const select=document.createElement('select');select.className='field';select.id='importTargetSet';select.innerHTML='<option value="">Varsayılan deste</option>';
  studySets.forEach(s=>{const o=document.createElement('option');o.value=s.name;o.textContent=s.name;select.append(o)});
  const count=document.createElement('b');count.textContent=pendingImport.filter(x=>!x.done).length+' kelime incelenmeyi bekliyor';
- controls.append(label,select,count);box.append(controls);
+ const bulk=document.createElement('button');bulk.className='btn primary';bulk.textContent='Hepsini şu sete ekle';bulk.style.marginTop='10px';bulk.onclick=async()=>{const remaining=pendingImport.filter(x=>!x.done);if(!remaining.length)return;bulk.disabled=true;const target=select.value||null;let added=0;try{for(const item of remaining){await upsert({id:crypto.randomUUID(),hanzi:item.hanzi,pinyin:item.pinyin,turkish:item.turkish,deck_name:target,knowledge_status:'new',hsk:null,due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null});item.done=true;item.added=true;added++;} $('importStatus').textContent=added+' kelime seçtiğin sete eklendi.';renderImportPreview();render();}catch(err){$('importStatus').textContent=added+' kelime eklendi; işlem şu hatada durdu: '+err.message;renderImportPreview();}finally{bulk.disabled=false;}};controls.append(label,select,count,bulk);box.append(controls);
  pendingImport.forEach((item,i)=>{
   if(item.done)return;
   const card=document.createElement('div');card.className='deck';card.style.display='block';
