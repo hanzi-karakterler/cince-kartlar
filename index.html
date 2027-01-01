@@ -662,6 +662,82 @@ p,.muted,.sub,.tiny,small,footer,.hint,.eyebrow{color:#e9c6e5!important}
 .panda-face,.panda-cloud,.bamboo,.panda-sticker,.sleepy-panda{filter:drop-shadow(0 3px 5px #1a073b99)}
 ::selection{background:#ff5b9e;color:#fff}
 
+
+
+/* ULTRA JELLY BACKDROP — glossy translucent candy pools, bubbles and liquid depth */
+html{
+ min-height:100%;
+ background:#351052!important;
+}
+body{
+ min-height:100vh!important;
+ background-color:#351052!important;
+ background-image:
+  radial-gradient(ellipse 34rem 25rem at 8% 8%,rgba(255,69,153,.92) 0%,rgba(222,48,139,.55) 34%,transparent 72%),
+  radial-gradient(ellipse 31rem 28rem at 91% 14%,rgba(127,91,255,.9) 0%,rgba(91,61,199,.48) 38%,transparent 72%),
+  radial-gradient(ellipse 38rem 32rem at 14% 82%,rgba(0,205,177,.74) 0%,rgba(0,129,150,.4) 38%,transparent 73%),
+  radial-gradient(ellipse 35rem 30rem at 92% 88%,rgba(255,115,71,.72) 0%,rgba(197,49,112,.35) 40%,transparent 74%),
+  radial-gradient(circle at 50% 45%,#7530a0 0%,#49206f 48%,#281044 100%)!important;
+ background-attachment:fixed!important;
+ position:relative;
+ isolation:isolate;
+ overflow-x:hidden;
+}
+body:before,body:after{
+ content:"";
+ position:fixed;
+ z-index:-1;
+ pointer-events:none;
+ border-radius:50%;
+ filter:blur(.2px);
+}
+body:before{
+ width:clamp(240px,38vw,560px);height:clamp(240px,38vw,560px);
+ left:-9vw;top:18vh;
+ background:
+  radial-gradient(ellipse at 30% 22%,#ffffffb8 0%,#ffffff35 8%,transparent 24%),
+  radial-gradient(ellipse at 38% 30%,#ff9bc9 0%,#f044a2 27%,#9b2d9d 64%,#542078 100%);
+ border:2px solid #ffc4e866;
+ box-shadow:inset 18px 18px 38px #fff5,inset -22px -28px 45px #35105288,0 24px 70px #14062688;
+ opacity:.34;
+ transform:rotate(-18deg);
+}
+body:after{
+ width:clamp(190px,29vw,430px);height:clamp(190px,29vw,430px);
+ right:-7vw;bottom:4vh;
+ background:
+  radial-gradient(ellipse at 30% 20%,#ffffffb8 0%,#ffffff30 9%,transparent 25%),
+  radial-gradient(ellipse at 35% 30%,#a7fff0 0%,#20c9b1 28%,#2469a0 66%,#39216d 100%);
+ border:2px solid #b5fff077;
+ box-shadow:inset 15px 16px 35px #fff5,inset -20px -25px 45px #10274b88,0 24px 70px #14062688;
+ opacity:.32;
+ transform:rotate(16deg);
+}
+.shell{position:relative;z-index:1}
+header,.hero-header,.panda-banner,nav,
+.panel,.section,.stat,.home-card,.authbox,.deck,.card,
+.modal,.modal-content,.dialog,.toast{
+ backdrop-filter:blur(14px) saturate(1.35)!important;
+}
+.panel,.section,.stat,.home-card,.authbox,.deck{
+ background:linear-gradient(145deg,rgba(179,55,139,.91),rgba(91,42,139,.93) 52%,rgba(43,65,139,.91))!important;
+ border:2px solid #ffb2df!important;
+ box-shadow:0 9px 0 #32114f,0 18px 35px #16052f88,inset 0 4px 12px #ffffff42,inset 0 -10px 20px #210c4d55!important;
+}
+nav,header,.hero-header,.panda-banner{
+ background:linear-gradient(120deg,rgba(231,57,145,.88),rgba(119,58,184,.9),rgba(35,116,159,.88))!important;
+ border:2px solid #ffc1e8!important;
+ box-shadow:0 9px 0 #32114f,0 17px 32px #16052f88,inset 0 5px 14px #ffffff55,inset 0 -8px 16px #210c4d55!important;
+}
+#card{
+ background:
+ radial-gradient(ellipse at 18% 8%,#ffffff8c 0%,transparent 28%),
+ radial-gradient(ellipse at 86% 92%,#2af0c566 0%,transparent 36%),
+ linear-gradient(135deg,#f23891 0%,#a53cbd 38%,#485dd2 72%,#0eaa9a 100%)!important;
+ border:3px solid #ffd0ec!important;
+ box-shadow:0 15px 0 #351052,0 27px 48px #16052f99,inset 0 8px 18px #ffffff66,inset 0 -12px 22px #27104d66!important;
+}
+
 </style>
 </head>
 <body>
