@@ -171,7 +171,7 @@ function renderSentences(){
   const py=document.createElement('div');py.className='muted';py.textContent=c.pinyin||'';
   const tr=document.createElement('div');tr.textContent=c.turkish||'';
   const actions=document.createElement('div');actions.className='row';
-  const listen=document.createElement('button');listen.className='btn';listen.textContent='◖ Dinle';listen.onclick=()=>{const u=new SpeechSynthesisUtterance(c.chinese_sentence);u.lang='zh-CN';u.rate=.82;speechSynthesis.cancel();speechSynthesis.speak(u)};
+  const listen=document.createElement('button');listen.className='btn';listen.textContent='◖ Dinle';listen.onclick=()=>speakChinese(c.chinese_sentence);
   actions.append(listen);d.append(zh,py,tr,actions);box.append(d);
  });
 }
@@ -272,7 +272,24 @@ function render(){
  $('prev').disabled=index<=0;$('next').disabled=index>=queue.length-1;
  $('sTotal').textContent=rows.length;$('sDue').textContent=due;$('sLearned').textContent=learned;$('sBar').style.width=(rows.length?learned/rows.length*100:0)+'%';renderLearningStats();$('summary').textContent=`${rows.length} kelimen var. ${due} kartın tekrarı geldi. ${learned} kart öğrenme aşamasını geçti.`;renderDecks();
 }
-function speak(){let c=current();if(!c)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(c.hanzi);u.lang='zh-CN';u.rate=.82;speechSynthesis.speak(u)}
+function speakChinese(text){
+ if(!text||!('speechSynthesis' in window))return;
+ const synth=window.speechSynthesis;
+ synth.cancel();
+ const voices=synth.getVoices();
+ const zhVoices=voices.filter(v=>/^zh(-|_|$)/i.test(v.lang));
+ const preferred=zhVoices.find(v=>/zh[-_]cn/i.test(v.lang)&&/natural|neural|premium|enhanced|tingting|yunxi|xiaoxiao|li.?m?u|mei.?jia/i.test(v.name))
+  ||zhVoices.find(v=>/zh[-_]cn/i.test(v.lang))
+  ||zhVoices.find(v=>/^zh/i.test(v.lang));
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang=preferred?.lang||'zh-CN';
+ if(preferred)utterance.voice=preferred;
+ utterance.rate=0.9;
+ utterance.pitch=1;
+ utterance.volume=1;
+ synth.speak(utterance);
+}
+function speak(){let c=current();if(!c)return;speakChinese(c.hanzi)}
 function reveal(){if(!current())return;if(face===0){face=1;speak()}else if(face===1)face=2;else face=0;render()}
 async function rate(ratingName){
  let c=current();if(!c||face<2){alert('Önce Türkçe anlamı aç.');return}
