@@ -581,6 +581,87 @@ hr,.divider{border-color:#efdce9!important;opacity:.8}
  border:2px solid #fff!important;box-shadow:0 4px 0 #bd8aaa,0 7px 12px #63365b33,inset 0 3px 5px #fff!important;
 }
 
+
+
+/* NO-WHITE FULL APP PALETTE — saturated jewel candy surfaces everywhere */
+:root{
+ --ink:#fff0fa!important;--muted:#e6b9dc!important;
+ --cream:#713b91!important;--pink:#a52e76!important;--line:#d85b9b!important;
+ --jelly-ink:#fff0fa!important;
+}
+html,body{
+ background:
+ radial-gradient(ellipse at 8% 4%,#e83f91 0,transparent 27%),
+ radial-gradient(ellipse at 92% 15%,#6944c8 0,transparent 29%),
+ radial-gradient(ellipse at 12% 85%,#087f83 0,transparent 30%),
+ linear-gradient(135deg,#42145f 0%,#72205f 45%,#263b82 100%)!important;
+ color:#fff0fa!important;
+}
+.shell{background:transparent!important}
+header,.hero-header,.panda-banner,nav,
+.panel,.section,.stat,.home-card,.authbox,
+.deck,.card,.modal,.modal-content,.dialog,.toast,
+#practiceCards .deck,#sentenceList .deck{
+ color:#fff0fa!important;
+ border:2px solid #f7a9d5!important;
+ background:linear-gradient(145deg,#7b276e 0%,#542477 52%,#293d83 100%)!important;
+ box-shadow:0 8px 0 #30134e,0 15px 28px #160b3b88,inset 0 3px 8px #f7a9d533!important;
+}
+header,.hero-header,.panda-banner,nav{
+ background:linear-gradient(115deg,#b52d78 0%,#7435a3 52%,#3155a0 100%)!important;
+}
+.stat:nth-child(3n+1),.home-card:nth-child(3n+1){background:linear-gradient(140deg,#a92b72,#6f276f)!important}
+.stat:nth-child(3n+2),.home-card:nth-child(3n+2){background:linear-gradient(140deg,#5c3bb0,#315b9a)!important}
+.stat:nth-child(3n),.home-card:nth-child(3n){background:linear-gradient(140deg,#087f83,#176c83)!important}
+.tab,.btn,button,[role=button]{
+ color:#fff!important;
+ border:2px solid #f9b4df!important;
+ background:linear-gradient(145deg,#b93683,#7937a3)!important;
+ box-shadow:0 5px 0 #42164f,0 9px 15px #160b3b66,inset 0 3px 6px #ffffff24!important;
+}
+.tab.active,.btn.primary{background:linear-gradient(145deg,#ff5798,#c92e83)!important}
+.btn.good,#markLearned{background:linear-gradient(145deg,#16bd91,#087b78)!important}
+.btn.bad,#markLearning{background:linear-gradient(145deg,#fa4f83,#c52669)!important}
+#listen{background:linear-gradient(145deg,#9570ff,#5d3fc0)!important}
+input,select,textarea,.field{
+ color:#fff!important;
+ caret-color:#fff!important;
+ border:2px solid #d96eae!important;
+ background:linear-gradient(145deg,#51266f,#34245f)!important;
+ box-shadow:inset 0 4px 9px #170b3b99,0 4px 0 #291247!important;
+}
+input::placeholder,textarea::placeholder{color:#d9a9d0!important;opacity:1!important}
+select option{background:#42205f!important;color:#fff!important}
+.filebox{color:#fff!important;background:linear-gradient(145deg,#74306f,#3b4387)!important;border-color:#f18bc3!important}
+.notice{color:#fff0d4!important;background:linear-gradient(145deg,#a44d28,#783c55)!important;border-color:#f4a66a!important}
+.success{color:#eafff5!important;background:linear-gradient(145deg,#087b68,#155b73)!important;border-color:#69dfbd!important}
+h1,h2,h3,b,strong,label,.brand h1,.section h2,.home-card h2{color:#fff0fa!important}
+p,.muted,.sub,.tiny,small,footer,.hint,.eyebrow{color:#e9c6e5!important}
+#card{
+ background:linear-gradient(135deg,#ed4f98 0%,#a33bc0 38%,#3c62c5 72%,#10a89a 100%)!important;
+ border-color:#ffc1e5!important;
+}
+#card .hanzi{color:#fff!important;text-shadow:0 4px 12px #35104e99!important}
+#card .pinyin{color:#ffe36e!important}
+#card .meaning{color:#8effd4!important}
+#card .hint,#card .eyebrow{background:#51236dbb!important;color:#fff!important}
+#practiceCards .deck:nth-child(4n+1),#sentenceList .deck:nth-child(4n+1){background:linear-gradient(135deg,#c52d78,#792d9b)!important}
+#practiceCards .deck:nth-child(4n+2),#sentenceList .deck:nth-child(4n+2){background:linear-gradient(135deg,#5140b5,#315caa)!important}
+#practiceCards .deck:nth-child(4n+3),#sentenceList .deck:nth-child(4n+3){background:linear-gradient(135deg,#087f78,#159c88)!important}
+#practiceCards .deck:nth-child(4n),#sentenceList .deck:nth-child(4n){background:linear-gradient(135deg,#b65a20,#a52f61)!important}
+#practiceCards .deck b,#sentenceList .deck b,
+#practiceCards .deck p,#sentenceList .deck p{color:#fff!important}
+#decks .deck button,#decks .deck [style*="background:#fff"],
+#decks .deck [style*="background: rgb(255"]{background:linear-gradient(145deg,#74306f,#3c4385)!important;color:#fff!important}
+#decks .deck [style*="background:#fff8fb"]{background:#60306f!important;color:#fff!important}
+.progress,.progress-bar,.meter,.bar-track,.set-progress-track,.hsk-track{background:#39205e!important;border-color:#a85ab2!important}
+.progress span,.hsk-fill{background:linear-gradient(90deg,#ff5c9d,#ffc44e,#31d5b0)!important}
+.donut-hole,.today-ring>div{background:#4b246d!important}
+.week-chart{background:repeating-linear-gradient(to bottom,transparent 0,transparent 34px,#a35b9b 35px)!important}
+.week-bar{background:linear-gradient(180deg,#ffc45d,#f15b9d)!important}
+.panda-face,.panda-cloud,.bamboo,.panda-sticker,.sleepy-panda{filter:drop-shadow(0 3px 5px #1a073b99)}
+::selection{background:#ff5b9e;color:#fff}
+
 </style>
 </head>
 <body>
