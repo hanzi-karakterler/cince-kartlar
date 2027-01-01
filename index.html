@@ -94,6 +94,23 @@ nav{padding:7px;border:1px solid #f2e4f0;border-radius:23px;background:#ffffffb8
 .chart-legend{display:grid;gap:12px;min-width:155px;flex:1}.legend-item{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:#766b89}.legend-dot{width:12px;height:12px;border-radius:50%;box-shadow:0 2px 5px #8a78952a}.legend-item b{margin-left:auto;color:#594d6b;font-family:'Fredoka',sans-serif;font-size:17px}
 .hsk-chart{display:grid;gap:12px}.hsk-row{display:grid;grid-template-columns:60px 1fr 42px;align-items:center;gap:9px;font-weight:800;color:#81748f}.hsk-track{height:13px;border-radius:99px;background:#f1eaf5;overflow:hidden;box-shadow:inset 0 2px 4px #bcaec31a}.hsk-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#ffabc1,#c7b4f5,#9edcc9);box-shadow:inset 0 2px 4px #fff8}
 @media(max-width:600px){.panda-banner{min-height:95px;padding:12px 10px;border-radius:23px}.panda-face{font-size:43px}.banner-copy strong{font-size:17px}.banner-copy span{font-size:10px}.bamboo{font-size:20px}.learning-chart{gap:17px}.donut{width:135px;height:135px;flex-basis:135px}.donut-hole{width:91px;height:91px}.donut-hole strong{font-size:25px}.chart-legend{min-width:125px}.hsk-row{grid-template-columns:48px 1fr 35px;gap:6px}}
+
+/* Home dashboard — jelly panda reference layout */
+.home-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.home-card{position:relative;overflow:hidden;min-height:205px;padding:20px;border:1px solid #f2e3ef;border-radius:30px;background:linear-gradient(145deg,#fffefd,#fff3f8);box-shadow:0 12px 28px #a780a51a,inset 0 3px 7px #fff}
+.home-card h2{font:700 21px 'Fredoka','Nunito',sans-serif;color:#76576f;margin:0 0 17px}
+.today-content,.overall-content,.distribution-content{display:flex;align-items:center;justify-content:space-around;gap:15px}
+.today-ring,.overall-ring,.home-pie{width:154px;height:154px;flex:0 0 154px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ff91ae 0deg,#ff91ae 0deg,#f2e7f1 0deg 360deg);box-shadow:0 6px 18px #e7b0c333,inset 0 3px 8px #fff}
+.today-ring>div{width:112px;height:112px;border-radius:50%;background:#fff8fc;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.today-ring strong{font:700 32px 'Fredoka';color:#76576f}.today-ring span{font-size:12px;color:var(--muted);font-weight:800}
+.today-tasks{display:grid;gap:13px;font-size:13px;font-weight:800;color:#82728b}.today-tasks div{padding:9px 12px;border:1px solid #f2e5ef;border-radius:17px;background:#fff9}
+.streak-card{background:linear-gradient(145deg,#fff5f8,#f8edff)}.streak-bubble{margin:15px auto 5px;width:max-content;padding:18px 30px;border:3px solid #f9d9e7;border-radius:45%;background:linear-gradient(145deg,#ffd9e6,#fff5fa);box-shadow:inset 0 4px 8px #fff,0 7px 15px #e8a8c233;color:#9d5b7b;font:700 20px 'Fredoka'}.streak-bubble strong{font-size:42px}.panda-sticker{text-align:center;font-size:47px;margin-top:2px}.streak-card p{text-align:center;font-size:12px;font-weight:800;color:var(--muted);margin:2px}
+.overall-ring{background:conic-gradient(#ff91ae 0deg,#ff91ae 0deg,#a8d8b8 0deg 0deg,#f2e7f1 0deg 360deg)}.overall-ring strong{font:700 30px 'Fredoka';color:#76576f}.overall-legend{display:grid;gap:12px;flex:1;font-size:13px;font-weight:800;color:#82728b}.overall-legend div{display:flex;align-items:center;gap:7px}.overall-legend b{margin-left:auto;color:#65546f;font:700 17px 'Fredoka'}
+.set-card{background:linear-gradient(145deg,#fffafd,#f7f1ff)}.set-card .field{max-width:100%;margin:0 0 20px}.set-progress-track{height:19px;border-radius:99px;background:#eee4f4;box-shadow:inset 0 3px 5px #c7b4d533;overflow:hidden}.set-progress-track div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#d8b8fa,#b69bea);box-shadow:inset 0 3px 5px #fff8;transition:width .4s}.set-progress-caption{display:flex;justify-content:space-between;margin-top:10px;color:#88758f;font-weight:800;font-size:13px}.set-progress-caption b{font:700 20px 'Fredoka';color:#76576f}
+.week-chart{height:145px;display:flex;align-items:end;justify-content:space-around;gap:8px;padding:12px 4px 0;border-bottom:1px solid #eadfed;background:repeating-linear-gradient(to bottom,transparent 0,transparent 34px,#f1e9f1 35px)}.week-col{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:6px}.week-bar{width:min(32px,80%);min-height:4px;border-radius:15px 15px 7px 7px;background:linear-gradient(180deg,#d9c2f8,#b89ce8);box-shadow:inset 0 3px 5px #fff8,0 3px 7px #bda4d533}.week-col.today .week-bar{background:linear-gradient(180deg,#ffb2c4,#f47e9e)}.week-col small{font-size:11px;color:#8d8098;font-weight:800}
+.home-pie{background:conic-gradient(#ff91ae 0deg 0deg,#c9b4f5 0deg 0deg,#9edcc9 0deg 360deg);position:relative}.home-pie strong{font:700 27px 'Fredoka';color:#fff;text-shadow:0 2px 5px #8d719455}.sleepy-panda{position:absolute;right:12px;bottom:4px;font-size:38px;transform:rotate(-8deg);opacity:.8}
+.home-start{display:block;margin:22px auto 4px;padding:16px 42px;border-radius:999px;font:700 22px 'Fredoka';box-shadow:0 10px 22px #ef86a64a,inset 0 3px 5px #fff9}
+@media(max-width:650px){.home-grid{grid-template-columns:1fr;gap:12px}.home-card{min-height:0;padding:17px;border-radius:25px}.today-ring,.overall-ring,.home-pie{width:128px;height:128px;flex-basis:128px}.today-ring>div{width:94px;height:94px}.today-ring strong{font-size:27px}.home-card h2{font-size:20px;margin-bottom:13px}.today-tasks{font-size:12px;gap:8px}.week-chart{height:125px}.home-start{width:90%;padding:14px 18px}.streak-card{min-height:190px}}
 </style>
 </head>
 <body>
@@ -113,8 +130,18 @@ nav{padding:7px;border:1px solid #f2e4f0;border-radius:23px;background:#ffffffb8
 </section>
 
 <div id="appView" class="hidden">
-<nav><button class="tab active" data-tab="study">Çalış</button><button class="tab" data-tab="library">Kütüphane</button><button class="tab" data-tab="sentences">Cümleler</button><button class="tab" data-tab="analyzer">Metin analizörü</button><button class="tab" data-tab="grammar">Dilbilgisi</button><button class="tab" data-tab="quiz">Sınav</button><button class="tab" data-tab="stats">İstatistik</button><button class="tab" id="logout">Çıkış</button></nav>
-<section class="panel active" id="study">
+<nav><button class="tab active" data-tab="home">⌂ Ana Sayfa</button><button class="tab" data-tab="library">▢ Kartlar</button><button class="tab" data-tab="study">▷ Çalış</button><button class="tab" data-tab="sentences">♡ Cümleler</button><button class="tab" data-tab="stats">▥ İstatistik</button><button class="tab" data-tab="analyzer">Metin analizörü</button><button class="tab" data-tab="grammar">Dilbilgisi</button><button class="tab" data-tab="quiz">Sınav</button><button class="tab" id="logout">Çıkış</button></nav>
+<section class="panel active" id="home">
+ <div class="home-grid">
+  <div class="home-card today-card"><h2>🎯 Bugünkü Çalışma</h2><div class="today-content"><div class="today-ring" id="todayRing"><div><strong id="todayDone">0</strong><span id="todayGoal">/ 20 kart</span></div></div><div class="today-tasks"><div>💗 <span id="homeDue">0 kart çalış</span></div><div>🌸 <span id="homeLearnedToday">0 bugün öğrenildi</span></div><div>☁️ <span id="homeTotal">0 kelime koleksiyonda</span></div></div></div></div>
+  <div class="home-card streak-card"><h2>🔥 Çalışma Serisi</h2><div class="streak-bubble"><strong id="streakDays">0</strong> gün ✨</div><div class="panda-sticker">🐼💗</div><p>Her gün minicik bir adım!</p></div>
+  <div class="home-card overall-card"><h2>📊 Genel İlerleme</h2><div class="overall-content"><div class="overall-ring" id="overallRing"><strong id="overallPercent">0%</strong></div><div class="overall-legend"><div>🟢 Öğrenildi <b id="homeLearned">0</b></div><div>🌸 Öğreniliyor <b id="homeLearning">0</b></div><div>📚 Toplam <b id="homeAll">0</b></div></div></div></div>
+  <div class="home-card set-card"><h2>🎀 Set İlerlemesi</h2><select id="homeSetSelect" class="field"></select><div class="set-progress-track"><div id="homeSetBar"></div></div><div class="set-progress-caption"><span id="homeSetCount">0 / 0 kart</span><b id="homeSetPercent">0%</b></div></div>
+  <div class="home-card week-card"><h2>🗓️ Haftalık Çalışma</h2><div class="week-chart" id="weekChart"></div></div>
+  <div class="home-card distribution-card"><h2>🌷 Öğrenme Dağılımı</h2><div class="distribution-content"><div class="home-pie" id="homePie"><strong id="homePiePercent">0%</strong></div><div class="overall-legend"><div>🌸 Öğrenildi <b id="pieLearned">0</b></div><div>💜 Öğreniliyor <b id="pieLearning">0</b></div><div>🌱 Yeni <b id="pieNew">0</b></div></div></div><div class="sleepy-panda">🐼💤</div></div>
+ </div><button class="btn primary home-start" id="homeStart">▷ Çalışmaya Başla ✨</button>
+</section>
+<section class="panel" id="study">
  <div class="stats"><div class="stat"><small>Toplam kelime</small><strong id="total">0</strong></div><div class="stat"><small>Bugün öğrenilecek</small><strong id="due">0</strong></div><div class="stat"><small>Öğrenilen</small><strong id="learned">0</strong></div></div>
  <div class="progress"><span id="bar"></span></div><div class="study-top"><span id="deckName">Tüm kelimeler</span><span id="position">0 / 0</span></div><div class="row" style="margin:0 0 12px"><label class="muted" for="studyOrder" style="align-self:center;flex:0 0 auto">Kart sırası</label><select class="field" id="studyOrder" style="margin:0;max-width:220px"><option value="ordered">Sıralı</option><option value="shuffle">Karışık</option></select></div>
  <div class="row" style="margin:0 0 12px;align-items:center"><label class="muted" for="speechRate" style="align-self:center;flex:0 0 auto">Ses hızı</label><select class="field" id="speechRate" style="margin:0;max-width:220px"><option value="0.5">0,50× · Çok yavaş</option><option value="0.75">0,75× · Yavaş</option><option value="0.9" selected>0,90× · Normal</option><option value="1">1,00× · Standart</option></select></div>
@@ -341,7 +368,7 @@ function render(){
  $('hanzi').textContent=c?.hanzi||'今天加油';$('pinyin').textContent=c?.pinyin||'';$('meaning').textContent=c?.turkish||'Şu an tekrar zamanı gelen kart yok.';
  $('pinyin').hidden=!c||face<1;$('meaning').hidden=!c||face<2;$('eyebrow').textContent=face===0?'ÇİNCE KARAKTER':face===1?'PİNYİN':'TÜRKÇE ANLAM';$('hint').textContent=face===0?'Dokun: pinyin ve telaffuz':face===1?'Tekrar dokun: Türkçe anlam':'Cevabını değerlendir';
  $('prev').disabled=index<=0;$('next').disabled=index>=queue.length-1;
- $('sTotal').textContent=rows.length;$('sDue').textContent=due;$('sLearned').textContent=learned;$('sBar').style.width=(rows.length?learned/rows.length*100:0)+'%';renderLearningStats();$('summary').textContent=`${rows.length} kelimen var. ${due} kartın tekrarı geldi. ${learned} kart öğrenme aşamasını geçti.`;renderDecks();
+ $('sTotal').textContent=rows.length;$('sDue').textContent=due;$('sLearned').textContent=learned;$('sBar').style.width=(rows.length?learned/rows.length*100:0)+'%';renderLearningStats();$('summary').textContent=`${rows.length} kelimen var. ${due} kartın tekrarı geldi. ${learned} kart öğrenme aşamasını geçti.`;renderDecks();renderHome();
 }
 $('speechRate').onchange=e=>{speechRate=Number(e.target.value)||0.9};
 $('sentenceSpeechRate').onchange=e=>{sentenceSpeechRate=Number(e.target.value)||0.9};
@@ -460,6 +487,32 @@ function renderQuiz(){
  $('gradeQuiz').classList.toggle('hidden',!activeQuiz.length);
 }
 $('gradeQuiz').onclick=()=>{let score=0,answered=0;activeQuiz.forEach((q,i)=>{const chosen=document.querySelector('input[name="quiz-'+i+'"]:checked');if(chosen){answered++;if(Number(chosen.value)===Number(q.answer_index))score++}});$('quizScore').textContent=answered+'/'+activeQuiz.length+' cevaplandı · Doğru: '+score+' · Yanlış/boş: '+(activeQuiz.length-score)};
+function renderHome(){
+ const learned=rows.filter(x=>x.knowledge_status==='learned'||(x.reps>0&&x.state===2)).length;
+ const learning=rows.filter(x=>x.knowledge_status==='learning').length,newCount=Math.max(0,rows.length-learned-learning);
+ const today=new Date();today.setHours(0,0,0,0);
+ const reviewedToday=rows.filter(x=>x.last_review&&new Date(x.last_review)>=today).length;
+ const due=dueCards().length;
+ $('homeDue').textContent=due+' kart çalış';$('homeLearnedToday').textContent=reviewedToday+' bugün tekrarlandı';$('homeTotal').textContent=rows.length+' kelime koleksiyonda';
+ const goal=20;$('todayDone').textContent=Math.min(reviewedToday,goal);$('todayGoal').textContent='/ '+goal+' kart';
+ $('todayRing').style.background='conic-gradient(#ff91ae 0deg '+Math.min(360,reviewedToday/goal*360)+'deg,#f2e7f1 '+Math.min(360,reviewedToday/goal*360)+'deg 360deg)';
+ const streakDates=new Set(rows.filter(x=>x.last_review).map(x=>new Date(x.last_review).toDateString()));
+ let streak=0,day=new Date();if(!streakDates.has(day.toDateString()))day.setDate(day.getDate()-1);
+ while(streakDates.has(day.toDateString())&&streak<365){streak++;day.setDate(day.getDate()-1)}
+ $('streakDays').textContent=streak;
+ const pct=rows.length?Math.round(learned/rows.length*100):0;$('homeLearned').textContent=learned;$('homeLearning').textContent=learning;$('homeAll').textContent=rows.length;$('overallPercent').textContent=pct+'%';
+ const deg=rows.length?learned/rows.length*360:0;$('overallRing').style.background='conic-gradient(#ff91ae 0deg '+deg+'deg,#a8d8b8 '+deg+'deg 360deg)';
+ $('homePiePercent').textContent=pct+'%';$('pieLearned').textContent=learned;$('pieLearning').textContent=learning;$('pieNew').textContent=newCount;
+ const ldeg=rows.length?learned/rows.length*360:0,ldeg2=rows.length?learning/rows.length*360:0;$('homePie').style.background='conic-gradient(#ff91ae 0deg '+ldeg+'deg,#c9b4f5 '+ldeg+'deg '+(ldeg+ldeg2)+'deg,#9edcc9 '+(ldeg+ldeg2)+'deg 360deg)';
+ const sel=$('homeSetSelect'),prior=sel.value;sel.innerHTML='';const names=[...new Set([...studySets.map(s=>s.name),...rows.map(x=>x.deck_name||'Varsayılan deste')])];
+ names.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;sel.append(o)});if(names.includes(prior))sel.value=prior;
+ const setName=sel.value,cards=rows.filter(x=>(x.deck_name||'Varsayılan deste')===setName),setLearned=cards.filter(x=>x.knowledge_status==='learned'||(x.state===2&&x.reps>=3)).length,sp=cards.length?Math.round(setLearned/cards.length*100):0;
+ $('homeSetCount').textContent=setLearned+' / '+cards.length+' kart';$('homeSetPercent').textContent=sp+'%';$('homeSetBar').style.width=sp+'%';
+ const chart=$('weekChart');chart.innerHTML='';const labels=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];const nowDate=new Date();const monday=new Date(nowDate);monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+ const counts=labels.map((_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const next=new Date(d);next.setDate(d.getDate()+1);return rows.filter(x=>x.last_review&&new Date(x.last_review)>=d&&new Date(x.last_review)<next).length});
+ const max=Math.max(1,...counts);counts.forEach((count,i)=>{const col=document.createElement('div');col.className='week-col'+(i===((nowDate.getDay()+6)%7)?' today':'');const bar=document.createElement('div');bar.className='week-bar';bar.style.height=Math.max(4,count/max*100)+'%';bar.title=count+' tekrar';const label=document.createElement('small');label.textContent=labels[i];col.append(bar,label);chart.append(col)});
+}
+$('homeSetSelect').onchange=renderHome;$('homeStart').onclick=()=>document.querySelector('[data-tab=study]').click();
 function renderLearningStats(){
  const n=s=>rows.filter(x=>(x.knowledge_status||'new')===s).length;
  const learned=n('learned'),learning=n('learning'),fresh=n('new'),total=rows.length;
