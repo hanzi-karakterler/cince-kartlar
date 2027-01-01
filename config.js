@@ -2,5 +2,5 @@
 // Bu dosyaya service_role key KESİNLİKLE koymayın.
 window.APP_CONFIG = {
   supabaseUrl: "https://tzxfxdzxisyloyfjoyco.supabase.co",
-  supabaseAnonKey: "BURAYA_SB_PUBLISHABLE_ANAHTARINI_YAZ"
+  supabaseAnonKey: "sb_publishable_NZOPUzLxkm5I67P8gxiKiw_igkabRKk"
 };
