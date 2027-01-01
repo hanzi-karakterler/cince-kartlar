@@ -48,8 +48,8 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
  <div class="section"><h2>Cümle kartlarım</h2><div id="sentenceList" class="muted">Cümleler yükleniyor…</div></div>
 </section>
 <section class="panel" id="analyzer">
- <div class="section"><h2>Çince metin</h2><p class="muted">Metni yapıştır. Analizör, tarayıcının Çince kelime bölümleme özelliğiyle kelimeleri ayırır ve mevcut kelime kartlarınla karşılaştırır.</p><textarea class="field" id="analysisText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><button class="btn primary" id="analyzeText">Metni analiz et</button><p class="tiny" id="analysisStatus"></p></div>
- <div class="section"><h2>Yeni kelime adayları</h2><p class="muted">Bilmediğin kelimeleri seçip pinyin ve Türkçe anlamlarını tamamlayarak kartlarına ekleyebilirsin. Bu ilk sürüm otomatik AI çevirisi yapmaz.</p><div id="analysisResults" class="muted">Henüz analiz yapılmadı.</div></div>
+ <div class="section"><h2>Çince metin</h2><p class="muted">Metni yapıştır. Yapay zekâ kelimeleri bağlam içinde ayırır; pinyin, Türkçe anlam, HSK seviyesi ve kaynak cümleyi çıkarır. Mevcut kartlarındaki kelimeleri atlar.</p><textarea class="field" id="analysisText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><button class="btn primary" id="analyzeText">Metni analiz et</button><p class="tiny" id="analysisStatus"></p></div>
+ <div class="section"><h2>Yeni kelime adayları</h2><p class="muted">Yeni kelime adaylarının bilgilerini kontrol edip kartlarına ekleyebilirsin. AI servisini etkinleştirmek için kurulum adımlarını tamamlamalısın.</p><div id="analysisResults" class="muted">Henüz analiz yapılmadı.</div></div>
 </section>
 <section class="panel" id="stats">
  <div class="stats"><div class="stat"><small>Toplam</small><strong id="sTotal">0</strong></div><div class="stat"><small>Vadesi gelen</small><strong id="sDue">0</strong></div><div class="stat"><small>Öğrenilmiş</small><strong id="sLearned">0</strong></div></div>
