@@ -29,7 +29,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
 </section>
 
 <div id="appView" class="hidden">
-<nav><button class="tab active" data-tab="study">Çalış</button><button class="tab" data-tab="library">Kütüphane</button><button class="tab" data-tab="sentences">Cümleler</button><button class="tab" data-tab="analyzer">Metin analizörü</button><button class="tab" data-tab="stats">İstatistik</button><button class="tab" id="logout">Çıkış</button></nav>
+<nav><button class="tab active" data-tab="study">Çalış</button><button class="tab" data-tab="library">Kütüphane</button><button class="tab" data-tab="sentences">Cümleler</button><button class="tab" data-tab="analyzer">Metin analizörü</button><button class="tab" data-tab="grammar">Dilbilgisi</button><button class="tab" data-tab="quiz">Sınav</button><button class="tab" data-tab="stats">İstatistik</button><button class="tab" id="logout">Çıkış</button></nav>
 <section class="panel active" id="study">
  <div class="stats"><div class="stat"><small>Toplam kelime</small><strong id="total">0</strong></div><div class="stat"><small>Bugün öğrenilecek</small><strong id="due">0</strong></div><div class="stat"><small>Öğrenilen</small><strong id="learned">0</strong></div></div>
  <div class="progress"><span id="bar"></span></div><div class="study-top"><span id="deckName">Tüm kelimeler</span><span id="position">0 / 0</span></div>
@@ -52,9 +52,17 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
  <div class="section"><h2>Yeni kelime adayları</h2><div id="analysisResults" class="muted">Henüz analiz yapılmadı.</div></div>
  <div class="section"><h2>Metinden oluşturulan cümle kartları</h2><p class="muted">Yapay zekânın seçtiği öğretici cümleleri kontrol edip cümle kartlarına ekleyebilirsin.</p><div id="analysisSentences" class="muted">Henüz cümle üretilmedi.</div></div>
 </section>
+<section class="panel" id="grammar">
+ <div class="section"><h2>Çince dilbilgisi analizörü</h2><p class="muted">Çince metni yapıştır. Önemli gramer yapılarını ve cümle kuruluşunu Türkçe açıklar.</p><textarea class="field" id="grammarText" rows="7" placeholder="虽然下雨了，但是我们还是出去了。"></textarea><button class="btn primary" id="analyzeGrammar">Dilbilgisini çözümle</button><p class="tiny" id="grammarStatus"></p></div>
+ <div class="section"><h2>Analiz sonucu</h2><div id="grammarResults" class="muted">Henüz analiz yapılmadı.</div></div>
+</section>
+<section class="panel" id="quiz">
+ <div class="section"><h2>Metinden sınav oluştur</h2><p class="muted">Metinden kelime, dilbilgisi ve okuduğunu anlama soruları üret.</p><textarea class="field" id="quizText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><div class="row"><select class="field" id="quizLevel"><option>HSK 3</option><option selected>HSK 4</option><option>HSK 5</option><option>HSK 6</option></select><select class="field" id="quizCount"><option>5</option><option selected>10</option><option>15</option></select></div><button class="btn primary" id="createQuiz">Sınav oluştur</button><p class="tiny" id="quizStatus"></p></div>
+ <div class="section"><h2>Sınav</h2><div id="quizResults" class="muted">Henüz sınav oluşturulmadı.</div><button class="btn primary hidden" id="gradeQuiz">Cevapları kontrol et</button><p class="tiny" id="quizScore"></p></div>
+</section>
 <section class="panel" id="stats">
  <div class="stats"><div class="stat"><small>Toplam</small><strong id="sTotal">0</strong></div><div class="stat"><small>Vadesi gelen</small><strong id="sDue">0</strong></div><div class="stat"><small>Öğrenilmiş</small><strong id="sLearned">0</strong></div></div>
- <div class="section"><h2>Öğrenme özeti</h2><p id="summary" class="muted"></p><div class="progress"><span id="sBar"></span></div></div>
+ <div class="section"><h2>Öğrenme özeti</h2><p id="summary" class="muted"></p><div class="progress"><span id="sBar"></span></div><div id="knowledgeBreakdown" class="tiny"></div></div><div class="section"><h2>HSK ilerlemesi</h2><div id="hskProgress" class="tiny">HSK verileri yükleniyor…</div></div>
  <div class="section"><h2>Hesap</h2><p class="muted" id="accountEmail"></p><button class="btn" id="syncNow">Şimdi eşitle</button><p class="tiny" id="syncStatus"></p></div>
 </section>
 </div>
@@ -191,12 +199,12 @@ function dueCards(){let t=Date.now();return rows.filter(c=>!c.due_at||new Date(c
 function rebuild(){queue=dueCards().map(c=>c.id);index=0;face=0;render()}
 function current(){return rows.find(c=>c.id===queue[index])}
 function render(){
- let c=current(),due=dueCards().length,learned=rows.filter(x=>x.reps>0&&x.state===2).length;
+ let c=current(),due=dueCards().length,learned=rows.filter(x=>x.knowledge_status==='learned'||(x.reps>0&&x.state===2)).length;
  $('total').textContent=rows.length;$('due').textContent=due;$('learned').textContent=learned;$('bar').style.width=(rows.length?learned/rows.length*100:0)+'%';$('position').textContent=queue.length?(index+1)+' / '+queue.length:'0 / 0';
  $('hanzi').textContent=c?.hanzi||'今天加油';$('pinyin').textContent=c?.pinyin||'';$('meaning').textContent=c?.turkish||'Şu an tekrar zamanı gelen kart yok.';
  $('pinyin').hidden=!c||face<1;$('meaning').hidden=!c||face<2;$('eyebrow').textContent=face===0?'ÇİNCE KARAKTER':face===1?'PİNYİN':'TÜRKÇE ANLAM';$('hint').textContent=face===0?'Dokun: pinyin ve telaffuz':face===1?'Tekrar dokun: Türkçe anlam':'Cevabını değerlendir';
  $('prev').disabled=index<=0;$('next').disabled=index>=queue.length-1;
- $('sTotal').textContent=rows.length;$('sDue').textContent=due;$('sLearned').textContent=learned;$('sBar').style.width=(rows.length?learned/rows.length*100:0)+'%';$('summary').textContent=`${rows.length} kelimen var. ${due} kartın tekrarı geldi. ${learned} kart öğrenme aşamasını geçti.`;renderDecks();
+ $('sTotal').textContent=rows.length;$('sDue').textContent=due;$('sLearned').textContent=learned;$('sBar').style.width=(rows.length?learned/rows.length*100:0)+'%';renderLearningStats();$('summary').textContent=`${rows.length} kelimen var. ${due} kartın tekrarı geldi. ${learned} kart öğrenme aşamasını geçti.`;renderDecks();
 }
 function speak(){let c=current();if(!c)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(c.hanzi);u.lang='zh-CN';u.rate=.82;speechSynthesis.speak(u)}
 function reveal(){if(!current())return;if(face===0){face=1;speak()}else if(face===1)face=2;else face=0;render()}
@@ -206,7 +214,7 @@ async function rate(ratingName){
  try{
   let card={due:new Date(c.due_at||Date.now()),stability:c.stability||0,difficulty:c.difficulty||0,elapsed_days:c.elapsed_days||0,scheduled_days:c.scheduled_days||0,reps:c.reps||0,lapses:c.lapses||0,state:c.state||0,last_review:c.last_review?new Date(c.last_review):null};
   let scheduling=scheduler.repeat(card,now());let chosen=scheduling[rating];let next=chosen.card;
-  c.due_at=iso(next.due);c.stability=next.stability;c.difficulty=next.difficulty;c.elapsed_days=next.elapsed_days;c.scheduled_days=next.scheduled_days;c.reps=next.reps;c.lapses=next.lapses;c.state=next.state;c.last_review=iso(now());
+  c.due_at=iso(next.due);c.stability=next.stability;c.difficulty=next.difficulty;c.elapsed_days=next.elapsed_days;c.scheduled_days=next.scheduled_days;c.reps=next.reps;c.lapses=next.lapses;c.state=next.state;c.last_review=iso(now());c.knowledge_status=(next.state===2&&next.reps>=3)?'learned':(next.reps>0?'learning':(c.knowledge_status||'new'));
   await upsert(c);queue=dueCards().map(x=>x.id);index=0;face=0;render();notify('Kaydedildi · Sonraki tekrar: '+new Date(c.due_at).toLocaleString('tr-TR'),true);
  }catch(e){notify('Tekrar kaydedilemedi: '+e.message);alert(e.message)}
 }
@@ -216,6 +224,34 @@ $('next').onclick=()=>{index=Math.min(index+1,queue.length-1);face=0;render()};$
 function parseFile(text,ext){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return[];let sep=ext==='tsv'?'\t':lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';return lines.map(line=>{let a=[],v='',q=false;for(let i=0;i<line.length;i++){let ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++}else q=!q}else if(ch===sep&&!q){a.push(v.trim());v=''}else v+=ch}a.push(v.trim());return a}).filter(a=>a.length>=3&&a[0]&&a[1]&&a[2]&&!/^(çince|chinese|hanzi|汉字)$/i.test(a[0]))}
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let ext=f.name.split('.').pop().toLowerCase(),data=parseFile(await f.text(),ext);if(!data.length)throw Error('Üç sütunlu satır bulunamadı.');let batch=data.map(x=>({user_id:user.id,hanzi:x[0],pinyin:x[1],turkish:x[2],due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null}));let {data:inserted,error}=await supabase.from('flashcards').insert(batch).select();if(error)throw error;rows.push(...inserted);rebuild();$('importStatus').textContent=`${inserted.length} kelime buluta yüklendi.`;notify('Dosya içe aktarıldı ve eşitlendi.',true)}catch(err){$('importStatus').textContent='Hata: '+err.message}e.target.value=''};
 $('addWord').onclick=async()=>{let hanzi=$('newZh').value.trim(),pinyin=$('newPy').value.trim(),turkish=$('newTr').value.trim();if(!hanzi||!pinyin||!turkish){alert('Üç alanı da doldur.');return}try{let c=await upsert({id:crypto.randomUUID(),hanzi,pinyin,turkish,...{due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null}});$('newZh').value=$('newPy').value=$('newTr').value='';rebuild();notify('Kelime buluta kaydedildi.',true)}catch(e){alert('Kaydedilemedi: '+e.message)}};
+
+$('analyzeGrammar').onclick=async()=>{
+ const text=$('grammarText').value.trim();if(!text){$('grammarStatus').textContent='Önce Çince metin gir.';return}
+ $('analyzeGrammar').disabled=true;$('grammarStatus').textContent='Gramer yapıları inceleniyor…';
+ try{const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'grammar',text}});if(error)throw error;$('grammarResults').textContent=typeof data.result==='string'?data.result:JSON.stringify(data.result||data,null,2);$('grammarStatus').textContent='Analiz tamamlandı.'}
+ catch(e){$('grammarStatus').textContent='Hata: '+e.message}finally{$('analyzeGrammar').disabled=false}
+};
+let activeQuiz=[];
+$('createQuiz').onclick=async()=>{
+ const text=$('quizText').value.trim();if(!text){$('quizStatus').textContent='Önce Çince metin gir.';return}
+ $('createQuiz').disabled=true;$('quizStatus').textContent='Sorular hazırlanıyor…';$('quizResults').innerHTML='';$('quizScore').textContent='';
+ try{const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'quiz',text,level:$('quizLevel').value,count:Number($('quizCount').value)}});if(error)throw error;activeQuiz=Array.isArray(data.questions)?data.questions:[];renderQuiz();$('quizStatus').textContent=activeQuiz.length+' soru hazır.'}
+ catch(e){$('quizStatus').textContent='Hata: '+e.message}finally{$('createQuiz').disabled=false}
+};
+function renderQuiz(){
+ const box=$('quizResults');box.innerHTML='';
+ activeQuiz.forEach((q,i)=>{const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';const title=document.createElement('b');title.textContent=(i+1)+'. '+q.question;wrap.append(title);(q.options||[]).forEach((option,j)=>{const label=document.createElement('label');label.style.display='block';label.style.margin='9px 0';const radio=document.createElement('input');radio.type='radio';radio.name='quiz-'+i;radio.value=String(j);radio.style.marginRight='8px';label.append(radio,document.createTextNode(option));wrap.append(label)});box.append(wrap)});
+ $('gradeQuiz').classList.toggle('hidden',!activeQuiz.length);
+}
+$('gradeQuiz').onclick=()=>{let score=0,answered=0;activeQuiz.forEach((q,i)=>{const chosen=document.querySelector('input[name="quiz-'+i+'"]:checked');if(chosen){answered++;if(Number(chosen.value)===Number(q.answer_index))score++}});$('quizScore').textContent=answered+'/'+activeQuiz.length+' cevaplandı · Doğru: '+score+' · Yanlış/boş: '+(activeQuiz.length-score)};
+function renderLearningStats(){
+ const n=s=>rows.filter(x=>(x.knowledge_status||'new')===s).length;
+ $('knowledgeBreakdown').textContent='Yeni: '+n('new')+' · Öğreniliyor: '+n('learning')+' · Öğrenildi: '+n('learned');
+ const levels=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7-9','HSK dışı','Belirsiz'];const box=$('hskProgress');box.innerHTML='';
+ levels.forEach(level=>{const count=rows.filter(x=>(x.hsk||'').toLowerCase()===level.toLowerCase()).length;if(count){const line=document.createElement('div');line.className='deck';const a=document.createElement('span');a.textContent=level;const b=document.createElement('b');b.textContent=count+' kelime';line.append(a,b);box.append(line)}});
+ if(!box.children.length)box.textContent='HSK bilgisi olan kart henüz yok. AI analizinden kaydedilen kartlarda HSK seviyesi tutulacak.';
+}
+
 function renderDecks(){
  let el=$('decks');el.innerHTML='';
  const names=[...new Set([...studySets.map(x=>x.name),...rows.map(x=>x.deck_name||'Varsayılan deste')])];
