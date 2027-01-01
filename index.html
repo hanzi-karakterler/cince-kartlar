@@ -942,6 +942,25 @@ input,select,textarea,.field{
  #card{border-radius:32px!important}
 }
 
+
+.hero-banner{
+ background:radial-gradient(ellipse at 18% 10%,rgba(255,255,255,.27),transparent 35%),linear-gradient(135deg,#5c1d72,#a72e83 48%,#28488f)!important;
+ border:3px solid #ffb9df!important;border-radius:38px!important;
+ box-shadow:0 12px 0 #2b1048,0 24px 40px #13052799,inset 0 7px 15px #ffffff42,inset 0 -12px 20px #1d073e66!important;
+}
+.hero-banner-image{filter:drop-shadow(0 5px 8px #17052b55)}
+.quiz-passage{
+ padding:20px;margin:8px 0 18px;border:2px solid #ffc0e5;border-radius:24px;
+ background:linear-gradient(145deg,#76266f,#4b348e 58%,#215a85);
+ color:#fff!important;font-size:17px;line-height:1.9;font-weight:800;
+ box-shadow:0 7px 0 #2b1048,inset 0 5px 12px #ffffff35;
+}
+.quiz-question{background:linear-gradient(145deg,#77276f,#51358e 60%,#26558a)!important;border:2px solid #ffb2df!important}
+.quiz-option{color:#fff!important;font-weight:800;cursor:pointer}
+.quiz-option input{accent-color:#ff72b2}
+.quiz-feedback{padding:11px 13px;border-radius:15px;background:#2c144f;color:#fff!important;font-weight:800}
+#quiz .section h2{color:#fff!important}
+
 </style>
 </head>
 <body>
@@ -949,8 +968,8 @@ input,select,textarea,.field{
 <header class="hero-header hero-banner"><svg class="hero-banner-image" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
 <title id="title">Hanzi sevimli panda banner</title><desc id="desc">Pembe bulutlar, kiraz çiçekleri, bambular ve iki sevimli panda ile Hanzi başlığı.</desc>
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f7d9ed"/><stop offset=".58" stop-color="#ffeaf1"/><stop offset="1" stop-color="#fff8f5"/></linearGradient>
- <linearGradient id="pill" x2="0" y2="1"><stop stop-color="#ffb6ce"/><stop offset="1" stop-color="#ef7fa8"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#55206f"/><stop offset=".58" stop-color="#8b287f"/><stop offset="1" stop-color="#3f3d91"/></linearGradient>
+ <linearGradient id="pill" x2="0" y2="1"><stop stop-color="#ff68ab"/><stop offset=".48" stop-color="#d83b9c"/><stop offset="1" stop-color="#773ac2"/></linearGradient>
  <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#f4e9ed"/></linearGradient>
  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="9"/></filter>
  <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
@@ -999,10 +1018,10 @@ input,select,textarea,.field{
 </g>
 <!-- title -->
 <g text-anchor="middle" font-family="Trebuchet MS, Arial, sans-serif">
- <text x="600" y="166" font-size="88" font-weight="900" fill="#b84e79" stroke="#fff7fa" stroke-width="12" paint-order="stroke">Hanzi</text>
+ <text x="600" y="166" font-size="88" font-weight="900" fill="#ffffff" stroke="#67206f" stroke-width="9" paint-order="stroke">Hanzi</text>
  <text x="797" y="132" font-size="48" fill="#f4bd50">✦</text>
  <rect x="405" y="190" width="390" height="58" rx="29" fill="url(#pill)" opacity=".96" stroke="#fff" stroke-width="5"/>
- <text x="600" y="228" font-size="25" font-weight="700" fill="#704c68">Çince Karakter Çalışma Uygulaması</text>
+ <text x="600" y="228" font-size="25" font-weight="700" fill="#ffffff">Çince Karakter Çalışma Uygulaması</text>
 </g>
 <!-- tiny sparkles -->
 <g fill="#ffd36e" stroke="#fff8d9" stroke-width="3"><path d="M325 105l9 22 22 9-22 9-9 22-9-22-22-9 22-9Z"/><path d="M870 60l7 17 17 7-17 7-7 17-7-17-17-7 17-7Z"/></g>
@@ -1065,8 +1084,17 @@ input,select,textarea,.field{
  <div class="section"><h2>Analiz sonucu</h2><div id="grammarResults" class="muted">Henüz analiz yapılmadı.</div></div>
 </section>
 <section class="panel" id="quiz">
- <div class="section"><h2>Metinden sınav oluştur</h2><p class="muted">Metinden kelime, dilbilgisi ve okuduğunu anlama soruları üret.</p><textarea class="field" id="quizText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><div class="row"><select class="field" id="quizLevel"><option>HSK 3</option><option selected>HSK 4</option><option>HSK 5</option><option>HSK 6</option></select><select class="field" id="quizCount"><option>5</option><option selected>10</option><option>15</option></select></div><button class="btn primary" id="createQuiz">Sınav oluştur</button><p class="tiny" id="quizStatus"></p></div>
- <div class="section"><h2>Sınav</h2><div id="quizResults" class="muted">Henüz sınav oluşturulmadı.</div><button class="btn primary hidden" id="gradeQuiz">Cevapları kontrol et</button><p class="tiny" id="quizScore"></p></div>
+ <div class="section">
+  <h2>Yapay zekâyla otomatik HSK sınavı</h2>
+  <p class="muted">Metin eklemene gerek yok. Yapay zekâ seçtiğin seviyeye uygun özgün bir okuma parçası ve sınav hazırlar.</p>
+  <div class="row">
+   <select class="field" id="quizLevel" aria-label="HSK seviyesi"><option>HSK 3</option><option selected>HSK 4</option><option>HSK 5</option><option>HSK 6</option></select>
+   <select class="field" id="quizCount" aria-label="Soru sayısı"><option>5</option><option selected>10</option><option>15</option></select>
+  </div>
+  <button class="btn primary" id="createQuiz">✦ Yapay zekâyla sınav oluştur</button>
+  <p class="tiny" id="quizStatus">Seviyeni ve soru sayısını seç, sınavını yapay zekâ hazırlasın.</p>
+ </div>
+ <div class="section"><h2>Sınavın</h2><div id="quizPassage" class="quiz-passage hidden"></div><div id="quizResults" class="muted">Henüz sınav oluşturulmadı.</div><button class="btn primary hidden" id="gradeQuiz">Cevapları kontrol et</button><p class="tiny" id="quizScore"></p></div>
 </section>
 <section class="panel" id="stats">
  <div class="stats"><div class="stat"><small>Toplam</small><strong id="sTotal">0</strong></div><div class="stat"><small>Vadesi gelen</small><strong id="sDue">0</strong></div><div class="stat"><small>Öğrenilmiş</small><strong id="sLearned">0</strong></div></div>
@@ -1365,19 +1393,50 @@ $('analyzeGrammar').onclick=async()=>{
  try{const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'grammar',text}});if(error)throw error;const result=data.result||{};const box=$('grammarResults');box.innerHTML='';(result.grammar||[]).forEach(g=>{const card=document.createElement('div');card.className='deck';card.style.display='block';const title=document.createElement('b');title.textContent=g.pattern||'Dilbilgisi yapısı';const explanation=document.createElement('p');explanation.textContent=g.explanation_tr||'';const example=document.createElement('div');example.style.fontSize='18px';example.textContent=g.example||'';const pinyin=document.createElement('div');pinyin.className='muted';pinyin.textContent=g.pinyin||'';const translation=document.createElement('div');translation.textContent=g.translation||'';card.append(title,explanation,example,pinyin,translation);box.append(card)});(result.sentence_analysis||[]).forEach(a=>{const card=document.createElement('div');card.className='deck';card.style.display='block';const sentence=document.createElement('b');sentence.textContent=a.sentence||'';const structure=document.createElement('p');structure.textContent=a.structure_tr||'';card.append(sentence,structure);box.append(card)});if(!box.children.length)box.textContent='Bu metinde açıklanabilir gramer yapısı bulunamadı.';$('grammarStatus').textContent='Analiz tamamlandı.'}
  catch(e){$('grammarStatus').textContent='Hata: '+e.message}finally{$('analyzeGrammar').disabled=false}
 };
-let activeQuiz=[];
+let activeQuiz=[],quizGraded=false;
 $('createQuiz').onclick=async()=>{
- const text=$('quizText').value.trim();if(!text){$('quizStatus').textContent='Önce Çince metin gir.';return}
- $('createQuiz').disabled=true;$('quizStatus').textContent='Sorular hazırlanıyor…';$('quizResults').innerHTML='';$('quizScore').textContent='';
- try{const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'quiz',text,level:$('quizLevel').value,count:Number($('quizCount').value)}});if(error)throw error;activeQuiz=Array.isArray(data.questions)?data.questions:[];renderQuiz();$('quizStatus').textContent=activeQuiz.length+' soru hazır.'}
- catch(e){$('quizStatus').textContent='Hata: '+e.message}finally{$('createQuiz').disabled=false}
+ $('createQuiz').disabled=true;$('quizStatus').textContent='Yapay zekâ okuma parçasını ve soruları hazırlıyor…';
+ $('quizResults').innerHTML='';$('quizPassage').classList.add('hidden');$('quizPassage').textContent='';$('quizScore').textContent='';
+ $('gradeQuiz').classList.add('hidden');quizGraded=false;
+ try{
+  const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'quiz',level:$('quizLevel').value,count:Number($('quizCount').value)}});
+  if(error)throw error;
+  activeQuiz=Array.isArray(data.questions)?data.questions:[];
+  $('quizPassage').textContent=data.passage||'';
+  $('quizPassage').classList.toggle('hidden',!data.passage);
+  renderQuiz();
+  $('quizStatus').textContent=activeQuiz.length+' soru hazır. Başarılar!';
+  if(!activeQuiz.length)throw new Error('Yapay zekâ soru oluşturamadı. Tekrar dene.');
+ }catch(e){$('quizStatus').textContent='Sınav oluşturulamadı: '+e.message}
+ finally{$('createQuiz').disabled=false}
 };
 function renderQuiz(){
  const box=$('quizResults');box.innerHTML='';
- activeQuiz.forEach((q,i)=>{const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';const title=document.createElement('b');title.textContent=(i+1)+'. '+q.question;wrap.append(title);(q.options||[]).forEach((option,j)=>{const label=document.createElement('label');label.style.display='block';label.style.margin='9px 0';const radio=document.createElement('input');radio.type='radio';radio.name='quiz-'+i;radio.value=String(j);radio.style.marginRight='8px';label.append(radio,document.createTextNode(option));wrap.append(label)});box.append(wrap)});
+ activeQuiz.forEach((q,i)=>{
+  const wrap=document.createElement('div');wrap.className='deck quiz-question';wrap.style.display='block';
+  const title=document.createElement('b');title.textContent=(i+1)+'. '+q.question;wrap.append(title);
+  (q.options||[]).forEach((option,j)=>{
+   const label=document.createElement('label');label.className='quiz-option';label.style.display='block';label.style.margin='10px 0';
+   const radio=document.createElement('input');radio.type='radio';radio.name='quiz-'+i;radio.value=String(j);radio.style.marginRight='9px';
+   label.append(radio,document.createTextNode(option));wrap.append(label)
+  });
+  const feedback=document.createElement('p');feedback.className='quiz-feedback tiny';feedback.hidden=true;wrap.append(feedback);box.append(wrap)
+ });
  $('gradeQuiz').classList.toggle('hidden',!activeQuiz.length);
 }
-$('gradeQuiz').onclick=()=>{let score=0,answered=0;activeQuiz.forEach((q,i)=>{const chosen=document.querySelector('input[name="quiz-'+i+'"]:checked');if(chosen){answered++;if(Number(chosen.value)===Number(q.answer_index))score++}});$('quizScore').textContent=answered+'/'+activeQuiz.length+' cevaplandı · Doğru: '+score+' · Yanlış/boş: '+(activeQuiz.length-score)};
+$('gradeQuiz').onclick=()=>{
+ let score=0,answered=0;
+ activeQuiz.forEach((q,i)=>{
+  const chosen=document.querySelector('input[name="quiz-'+i+'"]:checked');
+  const wrap=document.querySelectorAll('.quiz-question')[i];
+  const feedback=wrap?.querySelector('.quiz-feedback');
+  if(chosen){answered++;if(Number(chosen.value)===Number(q.answer_index))score++}
+  if(feedback){const correct=chosen&&Number(chosen.value)===Number(q.answer_index);feedback.hidden=false;feedback.textContent=(correct?'✓ Doğru. ':'✕ Doğru cevap: '+(q.options?.[Number(q.answer_index)]||'')+'. ')+(q.explanation||'');feedback.style.color=correct?'#8effd4':'#ffd477'}
+  wrap?.querySelectorAll('input[type=radio]').forEach(r=>r.disabled=true);
+ });
+ $('quizScore').textContent=answered+'/'+activeQuiz.length+' cevaplandı · Doğru: '+score+' · Yanlış/boş: '+(activeQuiz.length-score);
+ $('gradeQuiz').disabled=true;
+};
 function renderHome(){
  const learned=rows.filter(x=>x.knowledge_status==='learned'||(x.reps>0&&x.state===2)).length;
  const learning=rows.filter(x=>x.knowledge_status==='learning').length,newCount=Math.max(0,rows.length-learned-learning);
