@@ -261,6 +261,60 @@ body{
  .chart-panda-distribution{width:78px;right:0;bottom:0}
  .overall-card .overall-content,.week-card .week-chart,.distribution-card .distribution-content{padding-bottom:18px}
 }
+
+/* Hanzi soft-jelly dashboard refinement */
+.home-grid{gap:18px;align-items:stretch}
+.home-card{
+ position:relative;isolation:isolate;overflow:hidden;
+ padding:22px 22px 20px;border:1px solid #f4dce9;border-radius:32px;
+ background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(255,242,248,.94) 68%,rgba(248,241,255,.96));
+ box-shadow:0 13px 30px rgba(190,139,171,.13),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -2px 8px rgba(236,204,225,.22);
+ transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease;
+}
+.home-card:before{content:"";position:absolute;z-index:-1;width:180px;height:180px;right:-75px;top:-92px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.92),rgba(255,255,255,0) 70%);pointer-events:none}
+.home-card:after{content:"";position:absolute;z-index:-1;left:-32px;bottom:-66px;width:155px;height:105px;border-radius:50%;background:rgba(255,255,255,.34);filter:blur(15px);pointer-events:none}
+@media(hover:hover){.home-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(190,139,171,.19),inset 0 2px 0 #fff;border-color:#efc9dc}}
+.home-card h2{display:flex;align-items:center;gap:10px;margin:0 0 19px;color:#76556f;font:700 21px/1.2 'Fredoka','Nunito',sans-serif;letter-spacing:.1px}
+.home-heading-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:14px;color:#dc789a;font:700 22px 'Fredoka';background:linear-gradient(145deg,#fff,#ffdce9);border:1px solid #f5d2e1;box-shadow:inset 0 2px 4px #fff,0 4px 9px #e6b2c733}
+.today-ring,.overall-ring,.home-pie{box-shadow:0 8px 18px rgba(222,163,190,.2),inset 0 3px 8px rgba(255,255,255,.88);border:5px solid rgba(255,255,255,.72)}
+.today-ring{background:conic-gradient(from -90deg,#ff9bb8,#f4779e 72%,#f4dce8 72% 100%)}
+.today-ring>div{box-shadow:inset 0 2px 8px #f5dce9,0 2px 5px #fff}
+.today-ring strong,.overall-ring strong{font-family:'Fredoka','Nunito',sans-serif}
+.today-tasks{gap:10px;color:#806d82}
+.today-tasks div{border:1px solid #f3dce8;border-radius:18px;background:linear-gradient(180deg,#fff,#fff7fb);box-shadow:0 4px 9px #e9c9dc26,inset 0 1px 0 #fff;padding:10px 13px}
+.streak-card{background:radial-gradient(ellipse at 50% 85%,#fff 0,transparent 45%),linear-gradient(145deg,#fff1f6,#f8efff 90%)}
+.streak-bubble{border:2px solid #f7d2e2;background:linear-gradient(145deg,#ffc9dc,#fff2f8 75%);box-shadow:inset 0 4px 8px #fff,0 8px 16px #e6a9c333}
+.streak-card .streak-panda{width:124px;max-height:105px;object-fit:contain;filter:drop-shadow(0 8px 9px #a77b9a35)}
+.set-card .field{border:1px solid #efd9e7;border-radius:17px;background:linear-gradient(180deg,#fff,#fff7fb);box-shadow:inset 0 2px 4px #f5e7f0,0 3px 8px #e7c5d51c;color:#765b73}
+.set-progress-track{height:18px!important;border:1px solid #ead7ec;background:linear-gradient(180deg,#f2e8f4,#fff);border-radius:99px;box-shadow:inset 0 3px 5px #d8c5dd66,0 2px 0 #fff;margin-top:20px}
+.set-progress-track>div{border-radius:99px;background:linear-gradient(90deg,#d8b9f7,#b99aeb 55%,#e7b7ee)!important;box-shadow:inset 0 3px 5px #fff8,0 2px 7px #b99be966}
+.week-chart{border:0;border-radius:18px;padding:12px 8px 4px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 34px,rgba(225,207,226,.38) 35px);overflow:hidden}
+.week-bar{width:min(34px,78%);border-radius:18px 18px 10px 10px;background:linear-gradient(180deg,#eadbff 0%,#c9a9ed 70%,#b48de0 100%);box-shadow:inset 0 3px 6px #fff9,0 5px 10px #b99bd43b}
+.week-col.today .week-bar{background:linear-gradient(180deg,#ffd0df,#ff9fbd 65%,#ef7fa4);box-shadow:inset 0 3px 6px #fff9,0 5px 10px #e99bb83b}
+.week-col small{font:700 12px 'Nunito',sans-serif;color:#8a748a}
+.home-pie{background:conic-gradient(from -90deg,#ff9fba 0deg 0deg,#d9baf1 0deg 0deg,#a9dfc5 0deg 360deg);border:5px solid #fff;box-shadow:0 8px 18px #d8b6d533,inset 0 3px 7px #fff9}
+.home-pie strong{font:700 26px 'Fredoka','Nunito',sans-serif;color:#fff;text-shadow:0 2px 5px #8d719455}
+.overall-legend{gap:13px;color:#806c82;font:800 13px 'Nunito',sans-serif}
+.overall-legend div{gap:8px}
+.overall-legend b{font:700 18px 'Fredoka','Nunito',sans-serif;color:#70566d}
+.chart-panda-progress,.chart-panda-weekly,.chart-panda-distribution{width:76px;max-height:76px;object-fit:contain;filter:drop-shadow(0 6px 7px #9d789b38)}
+.chart-panda-progress{left:9px;bottom:7px}
+.chart-panda-weekly{right:8px;bottom:4px;width:82px}
+.chart-panda-distribution{right:8px;bottom:4px;width:78px}
+.overall-card .overall-content,.week-card .week-chart,.distribution-card .distribution-content{z-index:1}
+.home-start{border-radius:999px!important;background:linear-gradient(180deg,#ffb5cb,#f17e9f)!important;border:1px solid #ee9bb7!important;box-shadow:inset 0 3px 6px #fff8,0 8px 16px #e89bb83d!important;color:#fff!important;text-shadow:0 1px 2px #b85d7c55;font:700 20px 'Fredoka','Nunito',sans-serif}
+.home-start:active{transform:scale(.97)}
+@media(max-width:700px){
+ .home-grid{gap:12px}.home-card{padding:16px 14px;border-radius:25px;min-height:190px}
+ .home-card h2{font-size:17px;gap:7px;margin-bottom:14px}.home-heading-icon{width:30px;height:30px;flex-basis:30px;border-radius:11px;font-size:19px}
+ .today-ring,.overall-ring,.home-pie{width:112px;height:112px;flex-basis:112px}
+ .today-ring>div{width:82px;height:82px}.today-ring strong{font-size:25px}
+ .today-tasks{font-size:11px;gap:7px}.today-tasks div{padding:8px}
+ .chart-panda-progress{width:62px}.chart-panda-weekly{width:68px}.chart-panda-distribution{width:64px}
+ .streak-card .streak-panda{width:100px;max-height:80px}
+ .week-chart{height:125px}
+}
+
 </style>
 </head>
 <body>
@@ -343,12 +397,12 @@ body{
 <nav><button class="tab active" data-tab="home">⌂ Ana Sayfa</button><button class="tab" data-tab="library">▢ Kartlar</button><button class="tab" data-tab="study">▷ Çalış</button><button class="tab" data-tab="sentences">♡ Cümleler</button><button class="tab" data-tab="stats">▥ İstatistik</button><button class="tab" data-tab="analyzer">Metin analizörü</button><button class="tab" data-tab="grammar">Dilbilgisi</button><button class="tab" data-tab="quiz">Sınav</button><button class="tab" id="logout">Çıkış</button></nav>
 <section class="panel active" id="home">
  <div class="home-grid">
-  <div class="home-card today-card"><h2>🎯 Bugünkü Çalışma</h2><div class="today-content"><div class="today-ring" id="todayRing"><div><strong id="todayDone">0</strong><span id="todayGoal">/ 20 kart</span></div></div><div class="today-tasks"><div>💗 <span id="homeDue">0 kart çalış</span></div><div>🌸 <span id="homeLearnedToday">0 bugün öğrenildi</span></div><div>☁️ <span id="homeTotal">0 kelime koleksiyonda</span></div></div></div></div>
-  <div class="home-card streak-card"><h2>🔥 Çalışma Serisi</h2><div class="streak-bubble"><strong id="streakDays">0</strong> gün ✨</div><img class="panda-sticker-img streak-panda" src="assets/panda-plush.webp" alt="Pofuduk panda"><p>Her gün minicik bir adım!</p></div>
-  <div class="home-card overall-card"><h2>📊 Genel İlerleme</h2><div class="overall-content"><div class="overall-ring" id="overallRing"><strong id="overallPercent">0%</strong></div><div class="overall-legend"><div>🟢 Öğrenildi <b id="homeLearned">0</b></div><div>🌸 Öğreniliyor <b id="homeLearning">0</b></div><div>📚 Toplam <b id="homeAll">0</b></div></div></div><img class="panda-sticker-img chart-panda-progress" src="assets/panda-plush.webp" alt="Pofuduk panda"></div>
-  <div class="home-card set-card"><h2>🎀 Set İlerlemesi</h2><select id="homeSetSelect" class="field"></select><div class="set-progress-track"><div id="homeSetBar"></div></div><div class="set-progress-caption"><span id="homeSetCount">0 / 0 kart</span><b id="homeSetPercent">0%</b></div></div>
-  <div class="home-card week-card"><h2>🗓️ Haftalık Çalışma</h2><div class="week-chart" id="weekChart"></div><img class="panda-sticker-img chart-panda-weekly" src="assets/panda-plush.webp" alt="Pofuduk panda"></div>
-  <div class="home-card distribution-card"><h2>🌷 Öğrenme Dağılımı</h2><div class="distribution-content"><div class="home-pie" id="homePie"><strong id="homePiePercent">0%</strong></div><div class="overall-legend"><div>🌸 Öğrenildi <b id="pieLearned">0</b></div><div>💜 Öğreniliyor <b id="pieLearning">0</b></div><div>🌱 Yeni <b id="pieNew">0</b></div></div></div><img class="panda-sticker-img chart-panda-distribution" src="assets/panda-plush.webp" alt="Pofuduk panda"></div>
+  <div class="home-card today-card"><h2><span class="home-heading-icon">♡</span>Bugünkü Çalışma</h2><div class="today-content"><div class="today-ring" id="todayRing"><div><strong id="todayDone">0</strong><span id="todayGoal">/ 20 kart</span></div></div><div class="today-tasks"><div>💗 <span id="homeDue">0 kart çalış</span></div><div>🌸 <span id="homeLearnedToday">0 bugün öğrenildi</span></div><div>☁️ <span id="homeTotal">0 kelime koleksiyonda</span></div></div></div></div>
+  <div class="home-card streak-card"><h2><span class="home-heading-icon">✦</span>Çalışma Serisi</h2><div class="streak-bubble"><strong id="streakDays">0</strong> gün ✨</div><img class="panda-sticker-img streak-panda" src="assets/panda-plush.webp" alt="Pofuduk panda"><p>Her gün minicik bir adım!</p></div>
+  <div class="home-card overall-card"><h2><span class="home-heading-icon">▥</span>Genel İlerleme</h2><div class="overall-content"><div class="overall-ring" id="overallRing"><strong id="overallPercent">0%</strong></div><div class="overall-legend"><div>🟢 Öğrenildi <b id="homeLearned">0</b></div><div>🌸 Öğreniliyor <b id="homeLearning">0</b></div><div>📚 Toplam <b id="homeAll">0</b></div></div></div><img class="panda-sticker-img chart-panda-progress" src="assets/panda-plush.webp" alt="Pofuduk panda"></div>
+  <div class="home-card set-card"><h2><span class="home-heading-icon">♧</span>Set İlerlemesi</h2><select id="homeSetSelect" class="field"></select><div class="set-progress-track"><div id="homeSetBar"></div></div><div class="set-progress-caption"><span id="homeSetCount">0 / 0 kart</span><b id="homeSetPercent">0%</b></div></div>
+  <div class="home-card week-card"><h2><span class="home-heading-icon">▦</span>Haftalık Çalışma</h2><div class="week-chart" id="weekChart"></div><img class="panda-sticker-img chart-panda-weekly" src="assets/panda-plush.webp" alt="Pofuduk panda"></div>
+  <div class="home-card distribution-card"><h2><span class="home-heading-icon">◕</span>Öğrenme Dağılımı</h2><div class="distribution-content"><div class="home-pie" id="homePie"><strong id="homePiePercent">0%</strong></div><div class="overall-legend"><div>🌸 Öğrenildi <b id="pieLearned">0</b></div><div>💜 Öğreniliyor <b id="pieLearning">0</b></div><div>🌱 Yeni <b id="pieNew">0</b></div></div></div><img class="panda-sticker-img chart-panda-distribution" src="assets/panda-plush.webp" alt="Pofuduk panda"></div>
  </div><button class="btn primary home-start" id="homeStart">▷ Çalışmaya Başla ✨</button>
 </section>
 <section class="panel" id="study">
