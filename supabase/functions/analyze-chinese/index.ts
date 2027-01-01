@@ -23,10 +23,18 @@ Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return new Response("Method not allowed",{status:405,headers:cors});
  try{
-  const {text,knownWords=[],knownSentences=[]}=await req.json();
+  const {text,knownWords=[],knownSentences=[],mode="vocab",level="HSK 4",count=10}=await req.json();
   if(typeof text!=="string"||!text.trim())return Response.json({error:"Çince metin gerekli."},{status:400,headers:cors});
   if(text.length>12000)return Response.json({error:"Metin en fazla 12.000 karakter olabilir."},{status:400,headers:cors});
   const apiKey=Deno.env.get("OPENAI_API_KEY");if(!apiKey)throw new Error("OPENAI_API_KEY Supabase secret olarak ayarlanmamış.");
+  if(mode==="grammar"){
+   const result=await askAI(apiKey,"Sen Mandarin Çincesi dilbilgisi öğretmenisin. Türkçe açıkla. Metindeki önemli gramer yapılarını (ör. 把、被、了、过、着、虽然…但是、因为…所以、即使…也), cümle yapısını ve bağlaçları belirle. Her yapı için metinden orijinal örnek, pinyin, Türkçe anlam ve seviyeye uygun açıklama ver. Metinde bulunmayan yapıyı varmış gibi gösterme. JSON döndür: {\\\"grammar\\\":[{\\\"pattern\\\":\\\"...\\\",\\\"explanation_tr\\\":\\\"...\\\",\\\"example\\\":\\\"...\\\",\\\"pinyin\\\":\\\"...\\\",\\\"translation\\\":\\\"...\\\"}],\\\"sentence_analysis\\\":[{\\\"sentence\\\":\\\"...\\\",\\\"structure_tr\\\":\\\"...\\\"}]} ",{text},3500);
+   return Response.json({result},{headers:cors});
+  }
+  if(mode==="quiz"){
+   const result=await askAI(apiKey,"Sen Mandarin Çince öğretmenisin. Verilen metinden çoktan seçmeli sınav üret. Seviye ve soru sayısına uy. Sorular Türkçe olabilir; seçenekler ve hedef kelimeler Çince olabilir. Sorular metne dayanmalı. Her soruda 4 seçenek ve 0-3 arasında answer_index ver. JSON: {\\\"questions\\\":[{\\\"question\\\":\\\"...\\\",\\\"options\\\":[\\\"...\\\",\\\"...\\\",\\\"...\\\",\\\"...\\\"],\\\"answer_index\\\":0,\\\"explanation\\\":\\\"...\\\"}]} ",{text,level,count},4500);
+   return Response.json({questions:Array.isArray(result.questions)?result.questions:[]},{headers:cors});
+  }
   const wordsKnown=Array.isArray(knownWords)?knownWords.slice(0,3000):[];
   const sentencesKnown=Array.isArray(knownSentences)?knownSentences.slice(0,1000):[];
   const batches=splitIntoBatches(text);const results:any[]=[];
