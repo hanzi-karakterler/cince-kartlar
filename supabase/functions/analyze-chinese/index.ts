@@ -28,11 +28,11 @@ Deno.serve(async(req)=>{
   if(text.length>12000)return Response.json({error:"Metin en fazla 12.000 karakter olabilir."},{status:400,headers:cors});
   const apiKey=Deno.env.get("OPENAI_API_KEY");if(!apiKey)throw new Error("OPENAI_API_KEY Supabase secret olarak ayarlanmamış.");
   if(mode==="grammar"){
-   const result=await askAI(apiKey,"Sen Mandarin Çincesi dilbilgisi öğretmenisin. Türkçe açıkla. Metindeki önemli gramer yapılarını (ör. 把、被、了、过、着、虽然…但是、因为…所以、即使…也), cümle yapısını ve bağlaçları belirle. Her yapı için metinden orijinal örnek, pinyin, Türkçe anlam ve seviyeye uygun açıklama ver. Metinde bulunmayan yapıyı varmış gibi gösterme. JSON döndür: {"grammar":[{"pattern":"...","explanation_tr":"...","example":"...","pinyin":"...","translation":"..."}],"sentence_analysis":[{"sentence":"...","structure_tr":"..."}]} ",{text},3500);
+    const result=await askAI(apiKey,`Sen Mandarin Çincesi dilbilgisi öğretmenisin. Türkçe açıkla. Metindeki önemli gramer yapılarını (ör. 把、被、了、过、着、虽然…但是、因为…所以、即使…也), cümle yapısını ve bağlaçları belirle. Her yapı için metinden orijinal örnek, pinyin, Türkçe anlam ve seviyeye uygun açıklama ver. Metinde bulunmayan yapıyı varmış gibi gösterme. JSON döndür: {"grammar":[{"pattern":"...","explanation_tr":"...","example":"...","pinyin":"...","translation":"..."}],"sentence_analysis":[{"sentence":"...","structure_tr":"..."}]}`,{text},3500);
    return Response.json({result},{headers:cors});
   }
   if(mode==="quiz"){
-   const result=await askAI(apiKey,"Sen Mandarin Çince öğretmenisin. Verilen metinden çoktan seçmeli sınav üret. Seviye ve soru sayısına uy. Sorular Türkçe olabilir; seçenekler ve hedef kelimeler Çince olabilir. Sorular metne dayanmalı. Her soruda 4 seçenek ve 0-3 arasında answer_index ver. JSON: {"questions":[{"question":"...","options":["...","...","...","..."],"answer_index":0,"explanation":"..."}]} ",{text,level,count},4500);
+    const result=await askAI(apiKey,`Sen Mandarin Çince öğretmenisin. Verilen metinden çoktan seçmeli sınav üret. Seviye ve soru sayısına uy. Sorular Türkçe olabilir; seçenekler ve hedef kelimeler Çince olabilir. Sorular metne dayanmalı. Her soruda 4 seçenek ve 0-3 arasında answer_index ver. JSON: {"questions":[{"question":"...","options":["...","...","...","..."],"answer_index":0,"explanation":"..."}]}`,{text,level,count},4500);
    return Response.json({questions:Array.isArray(result.questions)?result.questions:[]},{headers:cors});
   }
   const wordsKnown=Array.isArray(knownWords)?knownWords.slice(0,3000):[];
