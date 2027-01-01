@@ -60,11 +60,45 @@ footer{font-weight:700}
  .answer-row .btn{padding:11px 12px}
 }
 
+
+/* Kawaii jelly + baby panda theme */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+:root{--ink:#514365;--muted:#968aa5;--rose:#ff86a5;--rose-dark:#e85f86;--cream:#fffaff;--pink:#fff0f6;--line:#f1e4f1;--sage:#83cdb6;--lavender:#c9b4f5;--butter:#ffe8a8}
+body{font-family:'Nunito',sans-serif;background:radial-gradient(ellipse at 8% 2%,#ffe0eb 0,transparent 33%),radial-gradient(ellipse at 92% 8%,#e9e2ff 0,transparent 34%),linear-gradient(145deg,#fffafd,#fff1f6 55%,#f3efff);color:var(--ink)}
+.brand h1{font-family:'Fredoka','Nunito',sans-serif;font-size:30px;letter-spacing:.2px;color:#675477}
+.sparkle{color:#ffb4c6;font-size:.8em}.mark{border:2px solid #fff;box-shadow:0 8px 20px #ef9ebd55}
+.panda-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:112px;margin:-8px 0 20px;padding:16px 22px;overflow:hidden;border:1px solid #f4dce9;border-radius:30px;background:linear-gradient(110deg,#ffe4ed,#fff9fc 48%,#eee8ff);box-shadow:inset 0 3px 9px #fff,0 10px 25px #b98ba91a}
+.panda-banner:after{content:"";position:absolute;inset:auto 0 0;height:22px;background:linear-gradient(transparent,#ffffff55);pointer-events:none}
+.panda-face{z-index:1;font-size:clamp(42px,7vw,65px);filter:drop-shadow(0 7px 5px #8e6c8522);line-height:1}
+.panda-left{transform:rotate(-9deg)}.panda-right{transform:rotate(8deg)}.panda-cloud{position:absolute;left:14%;top:3px;font-size:24px;opacity:.65}.bamboo{font-size:26px;opacity:.8}
+.banner-copy{z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;flex:1}.banner-copy strong{font-family:'Fredoka',sans-serif;font-size:clamp(18px,3vw,25px);color:#765c84}.banner-copy span{font-size:12px;font-weight:800;color:#a58ca4}
+nav{padding:7px;border:1px solid #f2e4f0;border-radius:23px;background:#ffffffb8;box-shadow:0 8px 22px #9a7c9c12;backdrop-filter:blur(12px)}
+.tab,.btn{border:1px solid #f1e5f1;background:linear-gradient(145deg,#fff,#fff6fb);border-radius:19px;color:#766b89;box-shadow:0 5px 12px #947a9d12,inset 0 2px 4px #fff}
+.tab.active,.btn.primary{background:linear-gradient(145deg,#ff9db7,#f4769b);border-color:#f98aa9;color:white;box-shadow:0 8px 18px #f17e9d4a,inset 0 2px 5px #ffffff75}
+.stat,.section,.authbox{border:1px solid #f2e5f1;background:linear-gradient(145deg,#fffefd,#fff7fb);border-radius:26px;box-shadow:0 10px 28px #947b9b12,inset 0 2px 5px #fff}
+.stat{position:relative;overflow:hidden}.stat:after{content:"✦";position:absolute;right:12px;top:8px;color:#ffd0df;font-size:18px}
+.stat strong{font-family:'Fredoka',sans-serif;color:#675477}
+.card{background:linear-gradient(145deg,#fffefa,#fff1f7);border:2px solid #f5e4f0;border-radius:35px;box-shadow:0 18px 42px #ac82a91c,inset 0 3px 8px #fff}
+.card:before{content:"🐼";font-size:23px;position:absolute;top:18px;right:20px;opacity:.55}
+.card{position:relative}
+.hanzi{font-family:'Noto Sans SC',sans-serif}
+.btn.good{background:linear-gradient(145deg,#91dbc4,#62bda4);border-color:#80ceb8;box-shadow:0 7px 16px #78cbb044}
+.btn.bad{background:linear-gradient(145deg,#ffa6b5,#f17d91);border-color:#f48ca2;box-shadow:0 7px 16px #f28b9140}
+.field{border-radius:17px;border:1.5px solid #f0e3f0;background:#fffaff;box-shadow:inset 0 2px 5px #a88ca10a}
+.deck{border-radius:20px;background:linear-gradient(145deg,#fff,#fff8fc);border-color:#f0e4f0}
+.section h2{font-family:'Fredoka','Nunito',sans-serif;font-size:21px;color:#6d587d}
+.chart-section{padding:22px}.learning-chart{display:flex;align-items:center;gap:25px;flex-wrap:wrap;padding:8px 0 14px}
+.donut{width:164px;height:164px;flex:0 0 164px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ff8eae 0deg,#ff8eae 0deg,#c9b4f5 0deg 360deg);box-shadow:0 8px 20px #bda1d52b,inset 0 3px 7px #fff}
+.donut-hole{width:112px;height:112px;border-radius:50%;background:linear-gradient(145deg,#fff,#fff5fa);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 3px 9px #e6d9e8}
+.donut-hole strong{font:700 30px 'Fredoka',sans-serif;color:#e66e91}.donut-hole span{font-size:11px;font-weight:800;color:var(--muted)}
+.chart-legend{display:grid;gap:12px;min-width:155px;flex:1}.legend-item{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:#766b89}.legend-dot{width:12px;height:12px;border-radius:50%;box-shadow:0 2px 5px #8a78952a}.legend-item b{margin-left:auto;color:#594d6b;font-family:'Fredoka',sans-serif;font-size:17px}
+.hsk-chart{display:grid;gap:12px}.hsk-row{display:grid;grid-template-columns:60px 1fr 42px;align-items:center;gap:9px;font-weight:800;color:#81748f}.hsk-track{height:13px;border-radius:99px;background:#f1eaf5;overflow:hidden;box-shadow:inset 0 2px 4px #bcaec31a}.hsk-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#ffabc1,#c7b4f5,#9edcc9);box-shadow:inset 0 2px 4px #fff8}
+@media(max-width:600px){.panda-banner{min-height:95px;padding:12px 10px;border-radius:23px}.panda-face{font-size:43px}.banner-copy strong{font-size:17px}.banner-copy span{font-size:10px}.bamboo{font-size:20px}.learning-chart{gap:17px}.donut{width:135px;height:135px;flex-basis:135px}.donut-hole{width:91px;height:91px}.donut-hole strong{font-size:25px}.chart-legend{min-width:125px}.hsk-row{grid-template-columns:48px 1fr 35px;gap:6px}}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><div class="brand"><div class="mark">汉</div><div><h1>汉语卡片</h1><div class="sub">Çince · Türkçe kelime çalışma alanı</div></div></div><div class="pill" id="connection">Bağlantı bekleniyor</div></header>
+<header><div class="brand"><div class="mark">汉</div><div><h1>Hanzi <span class="sparkle">✦</span></h1><div class="sub">Çince öğrenmenin en tatlı yolu</div></div></div><div class="pill" id="connection">Bağlantı bekleniyor</div></header><div class="panda-banner"><div class="panda-cloud">☁️</div><div class="panda-face panda-left" aria-hidden="true">🐼</div><div class="banner-copy"><strong>你好, küçük dil kaşifi!</strong><span>Bugün biraz Çince, bolca mutluluk ♡</span></div><div class="panda-face panda-right" aria-hidden="true">🐼</div><div class="bamboo">🎋</div></div>
 
 <section id="authView" class="authbox">
  <h2 id="authTitle">Hesabına giriş yap</h2><p class="muted">Kelimelerin ve çalışma geçmişin cihazların arasında eşitlensin.</p>
@@ -118,7 +152,7 @@ footer{font-weight:700}
 </section>
 <section class="panel" id="stats">
  <div class="stats"><div class="stat"><small>Toplam</small><strong id="sTotal">0</strong></div><div class="stat"><small>Vadesi gelen</small><strong id="sDue">0</strong></div><div class="stat"><small>Öğrenilmiş</small><strong id="sLearned">0</strong></div></div>
- <div class="section"><h2>Öğrenme özeti</h2><p id="summary" class="muted"></p><div class="progress"><span id="sBar"></span></div><div id="knowledgeBreakdown" class="tiny"></div></div><div class="section"><h2>HSK ilerlemesi</h2><div id="hskProgress" class="tiny">HSK verileri yükleniyor…</div></div>
+ <div class="section chart-section"><h2>🐼 Öğrenme dağılımı</h2><p id="summary" class="muted"></p><div class="learning-chart"><div class="donut" id="learningDonut"><div class="donut-hole"><strong id="learnedPercent">0%</strong><span>öğrenildi</span></div></div><div class="chart-legend" id="knowledgeBreakdown"></div></div><div class="progress"><span id="sBar"></span></div></div><div class="section chart-section"><h2>🎀 HSK seviye ilerlemesi</h2><p class="muted">Kelime sayın seviyelere göre</p><div id="hskProgress" class="hsk-chart tiny">HSK verileri yükleniyor…</div></div>
  <div class="section"><h2>Hesap</h2><p class="muted" id="accountEmail"></p><button class="btn" id="syncNow">Şimdi eşitle</button><p class="tiny" id="syncStatus"></p></div>
 </section>
 </div>
@@ -428,9 +462,16 @@ function renderQuiz(){
 $('gradeQuiz').onclick=()=>{let score=0,answered=0;activeQuiz.forEach((q,i)=>{const chosen=document.querySelector('input[name="quiz-'+i+'"]:checked');if(chosen){answered++;if(Number(chosen.value)===Number(q.answer_index))score++}});$('quizScore').textContent=answered+'/'+activeQuiz.length+' cevaplandı · Doğru: '+score+' · Yanlış/boş: '+(activeQuiz.length-score)};
 function renderLearningStats(){
  const n=s=>rows.filter(x=>(x.knowledge_status||'new')===s).length;
- $('knowledgeBreakdown').textContent='Yeni: '+n('new')+' · Öğreniliyor: '+n('learning')+' · Öğrenildi: '+n('learned');
+ const learned=n('learned'),learning=n('learning'),fresh=n('new'),total=rows.length;
+ $('knowledgeBreakdown').innerHTML='';
+ [['Öğrenildi',learned,'#ff8eae'],['Öğreniliyor',learning,'#c9b4f5'],['Yeni',fresh,'#9edcc9']].forEach(([label,count,color])=>{const item=document.createElement('div');item.className='legend-item';const dot=document.createElement('span');dot.className='legend-dot';dot.style.background=color;const name=document.createElement('span');name.textContent=label;const value=document.createElement('b');value.textContent=count;item.append(dot,name,value);$('knowledgeBreakdown').append(item)});
+ const pct=total?Math.round(learned/total*100):0;$('learnedPercent').textContent=pct+'%';
+ const learnedDeg=total?learned/total*360:0,learningDeg=total?learning/total*360:0;
+ $('learningDonut').style.background='conic-gradient(#ff8eae 0deg '+learnedDeg+'deg,#c9b4f5 '+learnedDeg+'deg '+(learnedDeg+learningDeg)+'deg,#9edcc9 '+(learnedDeg+learningDeg)+'deg 360deg)';
  const levels=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7-9','HSK dışı','Belirsiz'];const box=$('hskProgress');box.innerHTML='';
- levels.forEach(level=>{const count=rows.filter(x=>(x.hsk||'').toLowerCase()===level.toLowerCase()).length;if(count){const line=document.createElement('div');line.className='deck';const a=document.createElement('span');a.textContent=level;const b=document.createElement('b');b.textContent=count+' kelime';line.append(a,b);box.append(line)}});
+ const counts=levels.map(level=>({level,count:rows.filter(x=>(x.hsk||'').toLowerCase()===level.toLowerCase()).length})).filter(x=>x.count);
+ const max=Math.max(1,...counts.map(x=>x.count));
+ counts.forEach(({level,count})=>{const line=document.createElement('div');line.className='hsk-row';const name=document.createElement('span');name.textContent=level;const track=document.createElement('div');track.className='hsk-track';const fill=document.createElement('div');fill.className='hsk-fill';fill.style.width=(count/max*100)+'%';track.append(fill);const value=document.createElement('b');value.textContent=count;line.append(name,track,value);box.append(line)});
  if(!box.children.length)box.textContent='HSK bilgisi olan kart henüz yok. AI analizinden kaydedilen kartlarda HSK seviyesi tutulacak.';
 }
 
