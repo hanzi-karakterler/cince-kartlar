@@ -97,7 +97,7 @@ footer{font-weight:700}
 </section>
 <section class="panel" id="sentences">
  <div class="section"><h2>Yeni cümle kartı</h2><label class="muted">Çince cümle</label><textarea class="field" id="sentenceZh" rows="3" placeholder="例如：我每天学习中文。"></textarea><label class="muted">Pinyin</label><input class="field" id="sentencePy" placeholder="Wǒ měitiān xuéxí Zhōngwén."><label class="muted">Türkçe anlamı</label><textarea class="field" id="sentenceTr" rows="2" placeholder="Her gün Çince çalışıyorum."></textarea><button class="btn primary" id="saveSentence">Cümle kartı ekle</button><p class="tiny" id="sentenceStatus"></p></div>
- <div class="section"><h2>Cümle kartlarım</h2><div id="sentenceList" class="muted">Cümleler yükleniyor…</div></div>
+ <div class="section"><h2>Cümle kartlarım</h2><div class="row" style="align-items:center;margin-bottom:12px"><label class="muted" for="sentenceSpeechRate" style="align-self:center;flex:0 0 auto">Ses hızı</label><select class="field" id="sentenceSpeechRate" style="margin:0;max-width:220px"><option value="0.5">0,50× · Çok yavaş</option><option value="0.75">0,75× · Yavaş</option><option value="0.9" selected>0,90× · Normal</option><option value="1">1,00× · Standart</option></select></div><div id="sentenceList" class="muted">Cümleler yükleniyor…</div></div>
 </section>
 <section class="panel" id="analyzer">
  <div class="section"><h2>Çince metin</h2><p class="muted">Metni yapıştır veya TXT, Markdown, CSV, TSV, PDF ya da Word (.docx) dosyası yükle. Yapay zekâ kayıtlı kelimelerini ve cümlelerini hatırlayarak yalnızca yeni kelimeleri önerir.</p><textarea class="field" id="analysisText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><label class="muted" for="analysisFile">Dosyadan metin yükle (.txt, .md, .csv, .tsv, .pdf, .docx)</label><input class="field" id="analysisFile" type="file" accept=".txt,.md,.csv,.tsv,.pdf,.docx,text/plain,text/markdown,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><p class="tiny" id="fileStatus"></p><button class="btn primary" id="analyzeText">Metni analiz et</button><div id="analysisProgressWrap" class="hidden" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--muted)"><span id="analysisProgressLabel">Analiz hazırlanıyor…</span><span id="analysisProgressValue">0%</span></div><div class="progress" style="margin:7px 0 4px"><span id="analysisProgressBar" style="width:0%"></span></div><p class="tiny" id="analysisProgressHint">İlerleme yaklaşık olarak gösterilir.</p></div><p class="tiny" id="analysisStatus"></p></div>
@@ -128,7 +128,7 @@ import * as pdfjsLib from 'https://esm.sh/pdfjs-dist@4.10.38';
 import mammoth from 'https://esm.sh/mammoth@1.9.0';
 const $=id=>document.getElementById(id);
 const cfg=window.APP_CONFIG||{};
-let supabase=null,user=null,rows=[],queue=[],index=0,face=0,deckFilter='all',isSignup=false,queueDeck='all',queueFilter='all',speechRate=0.9;
+let supabase=null,user=null,rows=[],queue=[],index=0,face=0,deckFilter='all',isSignup=false,queueDeck='all',queueFilter='all',speechRate=0.9,sentenceSpeechRate=0.9;
 let scheduler=new FSRS(generatorParameters({enable_fuzz:true}));
 const now=()=>new Date();
 const iso=d=>d.toISOString();
@@ -172,7 +172,7 @@ function renderSentences(){
   const py=document.createElement('div');py.className='muted';py.textContent=c.pinyin||'';
   const tr=document.createElement('div');tr.textContent=c.turkish||'';
   const actions=document.createElement('div');actions.className='row';
-  const listen=document.createElement('button');listen.className='btn';listen.textContent='◖ Dinle';listen.onclick=()=>speakChinese(c.chinese_sentence);
+  const listen=document.createElement('button');listen.className='btn';listen.textContent='◖ Dinle';listen.onclick=()=>speakChinese(c.chinese_sentence,sentenceSpeechRate);
   actions.append(listen);d.append(zh,py,tr,actions);box.append(d);
  });
 }
@@ -274,7 +274,8 @@ function render(){
  $('sTotal').textContent=rows.length;$('sDue').textContent=due;$('sLearned').textContent=learned;$('sBar').style.width=(rows.length?learned/rows.length*100:0)+'%';renderLearningStats();$('summary').textContent=`${rows.length} kelimen var. ${due} kartın tekrarı geldi. ${learned} kart öğrenme aşamasını geçti.`;renderDecks();
 }
 $('speechRate').onchange=e=>{speechRate=Number(e.target.value)||0.9};
-function speakChinese(text){
+$('sentenceSpeechRate').onchange=e=>{sentenceSpeechRate=Number(e.target.value)||0.9};
+function speakChinese(text,rate=speechRate){
  if(!text||!('speechSynthesis' in window))return;
  const synth=window.speechSynthesis;
  synth.cancel();
@@ -286,7 +287,7 @@ function speakChinese(text){
  const utterance=new SpeechSynthesisUtterance(text);
  utterance.lang=preferred?.lang||'zh-CN';
  if(preferred)utterance.voice=preferred;
- utterance.rate=speechRate;
+ utterance.rate=rate;
  utterance.pitch=1;
  utterance.volume=1;
  synth.speak(utterance);
