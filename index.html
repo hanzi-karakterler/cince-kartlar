@@ -275,7 +275,21 @@ $('knowledgeStatus').onchange=async()=>{const c=current();if(!c)return;const pre
 $('card').onclick=reveal;$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal()}};$('listen').onclick=speak;$('again').onclick=()=>rate('again');$('hard').onclick=()=>rate('hard');$('good').onclick=()=>rate('good');$('easy').onclick=()=>rate('easy');
 $('next').onclick=()=>{index=Math.min(index+1,queue.length-1);face=0;render()};$('prev').onclick=()=>{index=Math.max(0,index-1);face=0;render()};
 $('studyOrder').onchange=()=>{const id=current()?.id;const cards=queueDeck==='all'?dueCards():rows.filter(x=>(x.deck_name||'Varsayılan deste')===queueDeck);queue=buildQueue(cards);index=Math.max(0,queue.indexOf(id));face=0;render()};
-function parseFile(text,ext){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return[];let sep=ext==='tsv'?'\t':lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';return lines.map(line=>{let a=[],v='',q=false;for(let i=0;i<line.length;i++){let ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++}else q=!q}else if(ch===sep&&!q){a.push(v.trim());v=''}else v+=ch}a.push(v.trim());return a}).filter(a=>a.length>=3&&a[0]&&a[1]&&a[2]&&!/^(çince|chinese|hanzi|汉字)$/i.test(a[0]))}
+function parseFile(text,ext){
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const result=[];
+ for(const line of lines){
+  if(/^çince\s*[—–-]\s*pinyin/i.test(line)||/^hanzi\s*[,;\t]/i.test(line))continue;
+  let parts=[];
+  if(ext==='tsv'||line.includes('\t'))parts=line.split('\t').map(x=>x.trim());
+  else if(line.includes(';'))parts=line.split(';').map(x=>x.trim());
+  else if(line.includes(','))parts=line.split(',').map(x=>x.trim());
+  else if(/\s+[—–]\s+/.test(line))parts=line.split(/\s+[—–]\s+/).map(x=>x.trim());
+  else if(/\s+-\s+/.test(line))parts=line.split(/\s+-\s+/).map(x=>x.trim());
+  if(parts.length>=3&&parts[0]&&parts[1]&&parts[2])result.push(parts.slice(0,3));
+ }
+ return result;
+}
 let pendingImport=[];
 function renderImportPreview(){
  const box=$('importPreview');box.innerHTML='';if(!pendingImport.length)return;
