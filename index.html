@@ -90,7 +90,7 @@ footer{font-weight:700}
  <p class="muted" style="text-align:center">Kartı aç, cevabı düşün ve zorluk seviyeni seç. FSRS sonraki tekrar zamanını hesaplar.</p>
 </section>
 <section class="panel" id="library">
- <div class="section"><h2>Kelime dosyası içe aktar</h2><p class="muted">CSV, TSV veya TXT. Sütun sırası: Çince, Pinyin, Türkçe. UTF-8 önerilir.</p><label class="filebox"><b>＋ Dosya seç</b><div class="muted">.csv · .tsv · .txt</div><input id="file" type="file" accept=".csv,.tsv,.txt"></label><p class="muted" id="importStatus"></p></div>
+ <div class="section"><h2>Kelime dosyası içe aktar</h2><p class="muted">CSV, TSV veya TXT. Sütun sırası: Çince, Pinyin, Türkçe. UTF-8 önerilir.</p><label class="filebox"><b>＋ Dosya seç</b><div class="muted">.csv · .tsv · .txt</div><input id="file" type="file" accept=".csv,.tsv,.txt"></label><p class="muted" id="importStatus"></p><div id="importPreview"></div></div>
  <div class="section"><h2>Elle kelime ekle</h2><label class="muted">Çince</label><input class="field" id="newZh" placeholder="你好"><label class="muted">Pinyin</label><input class="field" id="newPy" placeholder="nǐ hǎo"><label class="muted">Türkçe</label><input class="field" id="newTr" placeholder="Merhaba"><label class="muted" for="newWordSet">Eklenecek set</label><select class="field" id="newWordSet"><option value="">Varsayılan deste</option></select><button class="btn primary" id="addWord">Kelime ekle</button></div>
  <div class="section"><h2>Çalışma setleri</h2><p class="muted">Set oluşturabilir, adını değiştirebilir veya silebilirsin. Seti silmek kartları silmez; kartlar Varsayılan deste’ye taşınır.</p><div class="row"><input class="field" id="newSetName" placeholder="Örn. HSK 4 - Seyahat"><button class="btn primary" id="createSet">Set oluştur</button></div><div id="setStatus" class="tiny"></div><div id="decks"></div></div>
 </section>
@@ -276,7 +276,31 @@ $('card').onclick=reveal;$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '
 $('next').onclick=()=>{index=Math.min(index+1,queue.length-1);face=0;render()};$('prev').onclick=()=>{index=Math.max(0,index-1);face=0;render()};
 $('studyOrder').onchange=()=>{const id=current()?.id;const cards=queueDeck==='all'?dueCards():rows.filter(x=>(x.deck_name||'Varsayılan deste')===queueDeck);queue=buildQueue(cards);index=Math.max(0,queue.indexOf(id));face=0;render()};
 function parseFile(text,ext){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return[];let sep=ext==='tsv'?'\t':lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';return lines.map(line=>{let a=[],v='',q=false;for(let i=0;i<line.length;i++){let ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++}else q=!q}else if(ch===sep&&!q){a.push(v.trim());v=''}else v+=ch}a.push(v.trim());return a}).filter(a=>a.length>=3&&a[0]&&a[1]&&a[2]&&!/^(çince|chinese|hanzi|汉字)$/i.test(a[0]))}
-$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let ext=f.name.split('.').pop().toLowerCase(),data=parseFile(await f.text(),ext);if(!data.length)throw Error('Üç sütunlu satır bulunamadı.');let batch=data.map(x=>({user_id:user.id,hanzi:x[0],pinyin:x[1],turkish:x[2],due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null}));let {data:inserted,error}=await supabase.from('flashcards').insert(batch).select();if(error)throw error;rows.push(...inserted);rebuild();$('importStatus').textContent=`${inserted.length} kelime buluta yüklendi.`;notify('Dosya içe aktarıldı ve eşitlendi.',true)}catch(err){$('importStatus').textContent='Hata: '+err.message}e.target.value=''};
+let pendingImport=[];
+function renderImportPreview(){
+ const box=$('importPreview');box.innerHTML='';if(!pendingImport.length)return;
+ const controls=document.createElement('div');controls.className='deck';controls.style.display='block';
+ const label=document.createElement('label');label.className='muted';label.textContent='Eklenecek set';
+ const select=document.createElement('select');select.className='field';select.id='importTargetSet';select.innerHTML='<option value="">Varsayılan deste</option>';
+ studySets.forEach(s=>{const o=document.createElement('option');o.value=s.name;o.textContent=s.name;select.append(o)});
+ const count=document.createElement('b');count.textContent=pendingImport.filter(x=>!x.done).length+' kelime incelenmeyi bekliyor';
+ controls.append(label,select,count);box.append(controls);
+ pendingImport.forEach((item,i)=>{
+  if(item.done)return;
+  const card=document.createElement('div');card.className='deck';card.style.display='block';
+  const word=document.createElement('b');word.textContent=item.hanzi;
+  const py=document.createElement('div');py.className='muted';py.textContent=item.pinyin;
+  const tr=document.createElement('div');tr.textContent=item.turkish;
+  const actions=document.createElement('div');actions.className='row';
+  const add=document.createElement('button');add.className='btn primary';add.textContent='Bu sete ekle';
+  add.onclick=async()=>{add.disabled=true;try{const saved=await upsert({id:crypto.randomUUID(),hanzi:item.hanzi,pinyin:item.pinyin,turkish:item.turkish,deck_name:select.value||null,knowledge_status:'new',hsk:null,due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null});item.done=true;item.added=true;renderImportPreview();$('importStatus').textContent='Kelime kaydedildi: '+saved.hanzi;render()}catch(err){add.disabled=false;$('importStatus').textContent='Kaydedilemedi: '+err.message}};
+  const skip=document.createElement('button');skip.className='btn';skip.textContent='Ekleme';skip.onclick=()=>{item.done=true;renderImportPreview()};
+  actions.append(add,skip);card.append(word,py,tr,actions);box.append(card);
+ });
+ const remaining=pendingImport.filter(x=>!x.done).length;
+ if(!remaining){box.innerHTML='<p class="success notice">Dosyadaki kelimeler incelendi. Eklenen: '+pendingImport.filter(x=>x.added).length+' · Atlanan: '+pendingImport.filter(x=>!x.added).length+'</p>'; }
+}
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let ext=f.name.split('.').pop().toLowerCase(),data=parseFile(await f.text(),ext);if(!data.length)throw Error('Üç sütunlu satır bulunamadı. Dosya biçimi Çince, Pinyin, Türkçe olmalı.');pendingImport=data.map(x=>({hanzi:x[0],pinyin:x[1],turkish:x[2],done:false,added:false}));$('importStatus').textContent=pendingImport.length+' kelime bulundu. Her kelimeyi tek tek inceleyebilirsin.';renderImportPreview()}catch(err){$('importStatus').textContent='Hata: '+err.message}$('file').value=''};
 $('addWord').onclick=async()=>{let hanzi=$('newZh').value.trim(),pinyin=$('newPy').value.trim(),turkish=$('newTr').value.trim(),deckName=$('newWordSet').value;if(!hanzi||!pinyin||!turkish){alert('Üç alanı da doldur.');return}try{await upsert({id:crypto.randomUUID(),hanzi,pinyin,turkish,deck_name:deckName||null,knowledge_status:'new',hsk:null,due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null});$('newZh').value=$('newPy').value=$('newTr').value='';$('newWordSet').value='';rebuild();notify('Kelime seçtiğin sete kaydedildi.',true)}catch(e){alert('Kaydedilemedi: '+e.message)}};
 
 $('analyzeGrammar').onclick=async()=>{
