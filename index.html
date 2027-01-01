@@ -29,7 +29,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
 </section>
 
 <div id="appView" class="hidden">
-<nav><button class="tab active" data-tab="study">Çalış</button><button class="tab" data-tab="library">Kütüphane</button><button class="tab" data-tab="stats">İstatistik</button><button class="tab" id="logout">Çıkış</button></nav>
+<nav><button class="tab active" data-tab="study">Çalış</button><button class="tab" data-tab="library">Kütüphane</button><button class="tab" data-tab="sentences">Cümleler</button><button class="tab" data-tab="analyzer">Metin analizörü</button><button class="tab" data-tab="stats">İstatistik</button><button class="tab" id="logout">Çıkış</button></nav>
 <section class="panel active" id="study">
  <div class="stats"><div class="stat"><small>Toplam kelime</small><strong id="total">0</strong></div><div class="stat"><small>Bugün öğrenilecek</small><strong id="due">0</strong></div><div class="stat"><small>Öğrenilen</small><strong id="learned">0</strong></div></div>
  <div class="progress"><span id="bar"></span></div><div class="study-top"><span id="deckName">Tüm kelimeler</span><span id="position">0 / 0</span></div>
@@ -42,6 +42,14 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
  <div class="section"><h2>Kelime dosyası içe aktar</h2><p class="muted">CSV, TSV veya TXT. Sütun sırası: Çince, Pinyin, Türkçe. UTF-8 önerilir.</p><label class="filebox"><b>＋ Dosya seç</b><div class="muted">.csv · .tsv · .txt</div><input id="file" type="file" accept=".csv,.tsv,.txt"></label><p class="muted" id="importStatus"></p></div>
  <div class="section"><h2>Elle kelime ekle</h2><label class="muted">Çince</label><input class="field" id="newZh" placeholder="你好"><label class="muted">Pinyin</label><input class="field" id="newPy" placeholder="nǐ hǎo"><label class="muted">Türkçe</label><input class="field" id="newTr" placeholder="Merhaba"><button class="btn primary" id="addWord">Kelime ekle</button></div>
  <div class="section"><h2>Desteler</h2><div id="decks"></div></div>
+</section>
+<section class="panel" id="sentences">
+ <div class="section"><h2>Yeni cümle kartı</h2><label class="muted">Çince cümle</label><textarea class="field" id="sentenceZh" rows="3" placeholder="例如：我每天学习中文。"></textarea><label class="muted">Pinyin</label><input class="field" id="sentencePy" placeholder="Wǒ měitiān xuéxí Zhōngwén."><label class="muted">Türkçe anlamı</label><textarea class="field" id="sentenceTr" rows="2" placeholder="Her gün Çince çalışıyorum."></textarea><button class="btn primary" id="saveSentence">Cümle kartı ekle</button><p class="tiny" id="sentenceStatus"></p></div>
+ <div class="section"><h2>Cümle kartlarım</h2><div id="sentenceList" class="muted">Cümleler yükleniyor…</div></div>
+</section>
+<section class="panel" id="analyzer">
+ <div class="section"><h2>Çince metin</h2><p class="muted">Metni yapıştır. Analizör, tarayıcının Çince kelime bölümleme özelliğiyle kelimeleri ayırır ve mevcut kelime kartlarınla karşılaştırır.</p><textarea class="field" id="analysisText" rows="7" placeholder="在中国，很多人喜欢喝茶。"></textarea><button class="btn primary" id="analyzeText">Metni analiz et</button><p class="tiny" id="analysisStatus"></p></div>
+ <div class="section"><h2>Yeni kelime adayları</h2><p class="muted">Bilmediğin kelimeleri seçip pinyin ve Türkçe anlamlarını tamamlayarak kartlarına ekleyebilirsin. Bu ilk sürüm otomatik AI çevirisi yapmaz.</p><div id="analysisResults" class="muted">Henüz analiz yapılmadı.</div></div>
 </section>
 <section class="panel" id="stats">
  <div class="stats"><div class="stat"><small>Toplam</small><strong id="sTotal">0</strong></div><div class="stat"><small>Vadesi gelen</small><strong id="sDue">0</strong></div><div class="stat"><small>Öğrenilmiş</small><strong id="sLearned">0</strong></div></div>
@@ -73,9 +81,59 @@ async function init(){
 $('authToggle').onclick=()=>{isSignup=!isSignup;$('authTitle').textContent=isSignup?'Hesap oluştur':'Hesabına giriş yap';$('authSubmit').textContent=isSignup?'Kayıt ol':'Giriş yap';$('authToggle').textContent=isSignup?'Giriş ekranına dön':'Hesap oluştur'};
 $('authSubmit').onclick=async()=>{if(!supabase)return;let email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8){setMessage('E-posta gir ve en az 8 karakterli şifre kullan.');return}$('authSubmit').disabled=true;try{let result=isSignup?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(isSignup&&!result.data.session)setMessage('E-postana doğrulama bağlantısı gönderdik.\nE-postanı doğrulayıp giriş yap.');else if(result.data.user){user=result.data.user;await loadData()}}catch(e){setMessage(e.message)}finally{$('authSubmit').disabled=false}};
 $('logout').onclick=async()=>{await supabase.auth.signOut();rows=[];showAuth()};
+
+let sentenceRows=[];
+async function loadSentences(){
+ const box=$('sentenceList');
+ try{
+  const {data,error}=await supabase.from('sentence_cards').select('*').order('created_at',{ascending:false});
+  if(error)throw error;sentenceRows=data||[];renderSentences();
+ }catch(e){box.textContent='Cümle tablosu henüz hazır değil. Supabase SQL dosyasını çalıştırdıktan sonra sayfayı yenile. ('+e.message+')'}
+}
+function renderSentences(){
+ const box=$('sentenceList');box.innerHTML='';
+ if(!sentenceRows.length){box.textContent='Henüz cümle kartı eklemedin.';return}
+ sentenceRows.forEach(c=>{
+  const d=document.createElement('div');d.className='deck';d.style.display='block';
+  const zh=document.createElement('div');zh.style.fontSize='22px';zh.style.fontWeight='700';zh.textContent=c.chinese_sentence;
+  const py=document.createElement('div');py.className='muted';py.textContent=c.pinyin||'';
+  const tr=document.createElement('div');tr.textContent=c.turkish||'';
+  const actions=document.createElement('div');actions.className='row';
+  const listen=document.createElement('button');listen.className='btn';listen.textContent='◖ Dinle';listen.onclick=()=>{const u=new SpeechSynthesisUtterance(c.chinese_sentence);u.lang='zh-CN';u.rate=.82;speechSynthesis.cancel();speechSynthesis.speak(u)};
+  actions.append(listen);d.append(zh,py,tr,actions);box.append(d);
+ });
+}
+$('saveSentence').onclick=async()=>{
+ const chinese_sentence=$('sentenceZh').value.trim(),pinyin=$('sentencePy').value.trim(),turkish=$('sentenceTr').value.trim();
+ if(!chinese_sentence||!pinyin||!turkish){$('sentenceStatus').textContent='Üç alanı da doldur.';return}
+ try{const {data,error}=await supabase.from('sentence_cards').insert({user_id:user.id,chinese_sentence,pinyin,turkish}).select().single();if(error)throw error;sentenceRows.unshift(data);renderSentences();$('sentenceZh').value=$('sentencePy').value=$('sentenceTr').value='';$('sentenceStatus').textContent='Cümle kartı kaydedildi ve buluta eşitlendi.'}
+ catch(e){$('sentenceStatus').textContent='Kaydedilemedi: '+e.message}
+};
+$('analyzeText').onclick=()=>{
+ const raw=$('analysisText').value.trim(),out=$('analysisResults');out.innerHTML='';
+ if(!raw){$('analysisStatus').textContent='Önce bir Çince metin yapıştır.';return}
+ if(!('Segmenter' in Intl)){ $('analysisStatus').textContent='Bu tarayıcı Çince kelime bölümlemeyi desteklemiyor.';return}
+ const seg=new Intl.Segmenter('zh',{granularity:'word'});
+ const tokens=[...seg.segment(raw)].filter(x=>x.isWordLike).map(x=>x.segment).filter(x=>/[\u3400-\u9fff]/.test(x));
+ const unique=[...new Set(tokens)];
+ const known=new Set(rows.map(x=>(x.hanzi||'').trim()));
+ const candidates=unique.filter(w=>!known.has(w));
+ $('analysisStatus').textContent=unique.length+' farklı kelime bulundu. '+(unique.length-candidates.length)+' tanesi mevcut kartlarında; '+candidates.length+' yeni aday.';
+ if(!candidates.length){out.textContent='Yeni kelime adayı bulunamadı.';return}
+ candidates.forEach((word,i)=>{
+  const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';
+  const title=document.createElement('b');title.textContent=word;
+  const context=document.createElement('div');context.className='muted';context.textContent='Metin: '+raw.slice(Math.max(0,raw.indexOf(word)-18),Math.min(raw.length,raw.indexOf(word)+word.length+24));
+  const py=document.createElement('input');py.className='field';py.placeholder='Pinyin';py.id='candidatePy'+i;
+  const tr=document.createElement('input');tr.className='field';tr.placeholder='Türkçe anlamı';tr.id='candidateTr'+i;
+  const save=document.createElement('button');save.className='btn primary';save.textContent='Kelime kartıma ekle';
+  save.onclick=async()=>{if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamını gir.');return}try{const card={id:crypto.randomUUID(),hanzi:word,pinyin:py.value.trim(),turkish:tr.value.trim(),due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);known.add(word);save.disabled=true;save.textContent='Eklendi';render()}catch(e){alert('Kart eklenemedi: '+e.message)}};
+  wrap.append(title,context,py,tr,save);out.append(wrap);
+ });
+};
 async function loadData(){
  showApp();$('connection').textContent='Bulut bağlı';notify('Buluttan veriler alınıyor…');
- try{let {data,error}=await supabase.from('flashcards').select('*').order('created_at');if(error)throw error;rows=data||[];if(!rows.length){notify('Hesabın hazır. Örnek kelimeleri içe aktarabilir veya kendin ekleyebilirsin.',true)}else notify('Senkronizasyon tamamlandı.',true);rebuild()}catch(e){notify('Veriler yüklenemedi: '+e.message);alert('Veritabanı hatası: '+e.message)}
+ try{let {data,error}=await supabase.from('flashcards').select('*').order('created_at');if(error)throw error;rows=data||[];await loadSentences();if(!rows.length){notify('Hesabın hazır. Örnek kelimeleri içe aktarabilir veya kendin ekleyebilirsin.',true)}else notify('Senkronizasyon tamamlandı.',true);rebuild()}catch(e){notify('Veriler yüklenemedi: '+e.message);alert('Veritabanı hatası: '+e.message)}
 }
 async function upsert(card){let payload={...card,user_id:user.id};let {data,error}=await supabase.from('flashcards').upsert(payload,{onConflict:'id'}).select().single();if(error)throw error;let i=rows.findIndex(x=>x.id===data.id);if(i<0)rows.push(data);else rows[i]=data;return data}
 function dueCards(){let t=Date.now();return rows.filter(c=>!c.due_at||new Date(c.due_at).getTime()<=t)}
