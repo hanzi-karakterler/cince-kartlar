@@ -54,7 +54,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
 <script src="config.js"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { FSRS, createEmptyCard, Rating, generatorParameters, dateDiff } from 'https://esm.sh/ts-fsrs@5.2.3';
+import { FSRS, createEmptyCard, Rating, generatorParameters } from 'https://esm.sh/ts-fsrs@5.2.3';
 const $=id=>document.getElementById(id);
 const cfg=window.APP_CONFIG||{};
 let supabase=null,user=null,rows=[],queue=[],index=0,face=0,deckFilter='all',isSignup=false;
