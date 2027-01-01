@@ -9,9 +9,21 @@ function splitIntoBatches(input:string):string[]{
  if(current.length)batches.push(current.join("\n"));return batches.length?batches:[input];
 }
 async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxTokens:number){
- const response=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Authorization":`Bearer ${apiKey}`,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-4o-mini",temperature:0.1,max_tokens:maxTokens,response_format:{type:"json_object"},messages:[{role:"system",content:systemPrompt},{role:"user",content:JSON.stringify(userData)}]})});
- if(!response.ok){const detail=await response.text();console.error("OpenAI error",response.status,detail);throw new Error("AI sağlayıcısı isteği tamamlayamadı ("+response.status+").");}
- const payload=await response.json();return JSON.parse(payload.choices?.[0]?.message?.content||"{}");
+ const request=async(tokenLimit:number)=>{
+  const response=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Authorization":`Bearer ${apiKey}`,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-4o-mini",temperature:0.1,max_tokens:tokenLimit,response_format:{type:"json_object"},messages:[{role:"system",content:systemPrompt},{role:"user",content:JSON.stringify(userData)}]})});
+  if(!response.ok){const detail=await response.text();console.error("OpenAI error",response.status,detail);throw new Error("AI sağlayıcısı isteği tamamlayamadı ("+response.status+").");}
+  return await response.json();
+ };
+ let payload=await request(maxTokens);
+ let content=payload.choices?.[0]?.message?.content||"";
+ try{return JSON.parse(content||"{}");}
+ catch(firstError){
+  console.error("OpenAI JSON parse failed; retrying",payload.choices?.[0]?.finish_reason,content.length);
+  payload=await request(Math.min(Math.max(maxTokens*2,7000),12000));
+  content=payload.choices?.[0]?.message?.content||"";
+  try{return JSON.parse(content||"{}");}
+  catch(secondError){console.error("OpenAI JSON parse failed after retry",payload.choices?.[0]?.finish_reason,content.slice(-500));throw new Error("AI yanıtı iki denemede de tamamlanmış JSON olarak alınamadı. Metni daha küçük parçalara bölerek tekrar deneyin.");}
+ }
 }
 async function analyzeAndReview(apiKey:string,chunk:string,knownWords:string[],knownSentences:string[]){
  const first=await askAI(apiKey,system,{text:chunk,knownWords,knownSentences},3500);
