@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330">
+<defs>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".98"/><stop offset="1" stop-color="#ffdce9"/></linearGradient>
+ <radialGradient id="fur"><stop stop-color="#fff" offset=".55"/><stop stop-color="#f8eaf0" offset="1"/></radialGradient>
+ <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffc4d5"/><stop offset="1" stop-color="#f58cae"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<!-- soft clouds and petals -->
+<ellipse cx="185" cy="292" rx="180" ry="18" fill="#d99bb7" opacity=".18" filter="url(#shadow)"/>
+<ellipse cx="710" cy="292" rx="180" ry="18" fill="#d99bb7" opacity=".18" filter="url(#shadow)"/>
+<g fill="#ffd5e4" stroke="#f4a9c2" stroke-width="3"><path d="M48 65C15 38 45 4 73 32C91 2 124 29 101 59C88 78 67 89 48 65Z"/><path d="M808 60c-30-25-5-56 22-31 22-26 52-1 31 25-14 18-36 27-53 6Z"/></g>
+<!-- left cherry branch -->
+<path d="M10 120Q90 88 154 22M60 92Q54 45 27 35M104 65Q130 72 150 53" fill="none" stroke="#98705f" stroke-width="8" stroke-linecap="round"/>
+<g fill="#ffb5ca" stroke="#f08eaf" stroke-width="2"><circle cx="28" cy="33" r="15"/><circle cx="45" cy="28" r="14"/><circle cx="36" cy="13" r="13"/><circle cx="146" cy="51" r="13"/><circle cx="159" cy="38" r="12"/></g>
+<!-- right bamboo -->
+<g stroke="#7cae73" stroke-width="8" stroke-linecap="round" fill="none"><path d="M760 310Q752 160 780 22M812 315Q824 175 837 42"/><path d="M762 230l-28-24m43-50 28-23m-16 124 30-26m-3-126 29-23"/></g>
+<g fill="#a8d18c"><path d="M774 90Q700 48 694 6Q760 10 774 90Z"/><path d="M786 135Q856 72 890 92Q858 150 786 135Z"/><path d="M819 210Q750 170 740 130Q805 140 819 210Z"/></g>
+<!-- lantern -->
+<g transform="translate(850 130)"><path d="M0-72v18m0 108v22" stroke="#b77d55" stroke-width="5"/><rect x="-35" y="-55" width="70" height="95" rx="28" fill="url(#pink)" stroke="#d98ca6" stroke-width="4"/><path d="M-29-36h58M-28 20h56" stroke="#fff0f5" stroke-width="4"/><text x="0" y="7" text-anchor="middle" font-size="35" fill="#d66f8d" font-family="serif">福</text></g>
+<!-- left panda body and cloud -->
+<ellipse cx="205" cy="250" rx="112" ry="70" fill="#fff" stroke="#eadce6" stroke-width="4"/>
+<ellipse cx="205" cy="177" rx="105" ry="103" fill="#292536"/>
+<ellipse cx="205" cy="184" rx="88" ry="87" fill="url(#fur)"/>
+<ellipse cx="127" cy="176" rx="30" ry="43" transform="rotate(28 127 176)" fill="#302b38"/>
+<ellipse cx="282" cy="176" rx="30" ry="43" transform="rotate(-28 282 176)" fill="#302b38"/>
+<ellipse cx="169" cy="181" rx="20" ry="29" transform="rotate(28 169 181)" fill="#302b38"/>
+<ellipse cx="241" cy="181" rx="20" ry="29" transform="rotate(-28 241 181)" fill="#302b38"/>
+<circle cx="174" cy="178" r="6" fill="#fff"/><circle cx="236" cy="178" r="6" fill="#fff"/>
+<ellipse cx="205" cy="202" rx="8" ry="6" fill="#3b3039"/><path d="M205 208q-3 13-15 7m15-7q3 13 15 7" fill="none" stroke="#3b3039" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="145" cy="213" rx="17" ry="9" fill="#f7a8bb" opacity=".6"/><ellipse cx="265" cy="213" rx="17" ry="9" fill="#f7a8bb" opacity=".6"/>
+<path d="M80 274Q65 230 105 225Q122 220 133 247Q153 218 180 241Q205 218 229 243Q253 218 276 244Q300 219 322 249Q349 239 352 276Z" fill="url(#cloud)" stroke="#f4dce8" stroke-width="4"/>
+<!-- right panda -->
+<ellipse cx="680" cy="248" rx="112" ry="70" fill="#fff" stroke="#eadce6" stroke-width="4"/>
+<ellipse cx="680" cy="176" rx="105" ry="103" fill="#292536"/>
+<ellipse cx="680" cy="183" rx="88" ry="87" fill="url(#fur)"/>
+<ellipse cx="602" cy="174" rx="30" ry="43" transform="rotate(28 602 174)" fill="#302b38"/>
+<ellipse cx="758" cy="174" rx="30" ry="43" transform="rotate(-28 758 174)" fill="#302b38"/>
+<ellipse cx="644" cy="181" rx="20" ry="29" transform="rotate(28 644 181)" fill="#302b38"/>
+<ellipse cx="716" cy="181" rx="20" ry="29" transform="rotate(-28 716 181)" fill="#302b38"/>
+<circle cx="649" cy="178" r="6" fill="#fff"/><circle cx="711" cy="178" r="6" fill="#fff"/>
+<ellipse cx="680" cy="202" rx="8" ry="6" fill="#3b3039"/><path d="M680 208q-3 13-15 7m15-7q3 13 15 7" fill="none" stroke="#3b3039" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="620" cy="213" rx="17" ry="9" fill="#f7a8bb" opacity=".6"/><ellipse cx="740" cy="213" rx="17" ry="9" fill="#f7a8bb" opacity=".6"/>
+<!-- bubble tea -->
+<g transform="translate(690 252)"><path d="M-25-38h50l-5 65q-20 14-40 0Z" fill="#d9a06e" stroke="#a87560" stroke-width="4"/><path d="M-22-24h44" stroke="#fff1d9" stroke-width="5"/><path d="M-3-70l14 0-9 44" fill="none" stroke="#f0789e" stroke-width="8" stroke-linecap="round"/><ellipse cx="0" cy="-38" rx="31" ry="9" fill="#fff" stroke="#e9b9c8" stroke-width="4"/><g fill="#63443e"><circle cx="-12" cy="10" r="5"/><circle cx="10" cy="18" r="5"/><circle cx="0" cy="-1" r="5"/></g></g>
+<path d="M565 276Q550 233 585 226Q604 222 615 248Q636 220 657 244Q681 218 703 244Q728 220 750 245Q776 224 798 253Q823 242 830 279Z" fill="url(#cloud)" stroke="#f4dce8" stroke-width="4"/>
+</svg>
