@@ -147,6 +147,42 @@ nav::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;border-radius:999px;paddi
 .sleepy-panda-img{position:absolute;right:8px;bottom:0;width:145px;height:100px;object-fit:cover;object-position:78% 65%;border-radius:25px;filter:drop-shadow(0 5px 6px #a77d9b33)}
 .streak-card .panda-sticker-img{margin:2px auto 0}
 @media(max-width:600px){.hero-header{min-height:145px}.hero-art{object-position:center 54%}.hero-title{padding:7px 12px}.panda-sticker-img{width:112px;height:70px}.sleepy-panda-img{width:112px;height:76px}}
+
+/* Jelly micro-interactions: gentle lift, glow and tactile press */
+.btn,.tab,.home-card,.section,.stat,.card,.deck,.authbox,.field,.home-start{
+ transition:all .3s ease;
+}
+.btn,.tab,.home-start{transform:translateY(0);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (hover:hover) and (pointer:fine){
+ .btn:hover,.tab:hover,.home-start:hover{
+  transform:translateY(-3px);
+  filter:saturate(1.08) brightness(1.025);
+  box-shadow:0 10px 22px #d99ab844,inset 0 2px 5px #fff9;
+ }
+ .home-card:hover,.section:hover,.stat:hover,.card:hover,.deck:hover,.authbox:hover{
+  transform:translateY(-4px);
+  box-shadow:0 17px 34px #b98eae2b,inset 0 3px 8px #fff;
+  border-color:#f2cddd;
+ }
+ .field:hover{border-color:#e9b8cf;box-shadow:0 5px 14px #dba9c51c,inset 0 2px 5px #fff}
+}
+.btn:active,.tab:active,.home-start:active{
+ transform:translateY(1px) scale(.97);
+ filter:brightness(.98);
+ box-shadow:0 3px 8px #c88ba833,inset 0 3px 7px #d78ba633;
+}
+.home-card:active,.section:active,.stat:active,.card:active,.deck:active{
+ transform:scale(.995);
+}
+.btn:focus-visible,.tab:focus-visible,.home-start:focus-visible,.field:focus-visible{
+ outline:3px solid #e9a8c5;
+ outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+ .btn,.tab,.home-start,.home-card,.section,.stat,.card,.deck,.authbox,.field{
+  transition:none!important;
+ }
+}
 </style>
 </head>
 <body>
