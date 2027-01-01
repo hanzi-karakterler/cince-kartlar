@@ -127,7 +127,7 @@ import * as pdfjsLib from 'https://esm.sh/pdfjs-dist@4.10.38';
 import mammoth from 'https://esm.sh/mammoth@1.9.0';
 const $=id=>document.getElementById(id);
 const cfg=window.APP_CONFIG||{};
-let supabase=null,user=null,rows=[],queue=[],index=0,face=0,deckFilter='all',isSignup=false,queueDeck='all';
+let supabase=null,user=null,rows=[],queue=[],index=0,face=0,deckFilter='all',isSignup=false,queueDeck='all',queueFilter='all';
 let scheduler=new FSRS(generatorParameters({enable_fuzz:true}));
 const now=()=>new Date();
 const iso=d=>d.toISOString();
@@ -288,7 +288,7 @@ document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>{document.q
 $('knowledgeStatus').onchange=async()=>{const c=current();if(!c)return;const previous=c.knowledge_status||'new';c.knowledge_status=$('knowledgeStatus').value;try{await upsert(c);render();notify('Kelime durumu kaydedildi.',true)}catch(e){c.knowledge_status=previous;$('knowledgeStatus').value=previous;notify('Durum kaydedilemedi: '+e.message)}};
 $('card').onclick=reveal;$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal()}};$('listen').onclick=speak;$('again').onclick=()=>rate('again');$('hard').onclick=()=>rate('hard');$('good').onclick=()=>rate('good');$('easy').onclick=()=>rate('easy');
 $('next').onclick=()=>{index=Math.min(index+1,queue.length-1);face=0;render()};$('prev').onclick=()=>{index=Math.max(0,index-1);face=0;render()};
-$('studyOrder').onchange=()=>{const id=current()?.id;const cards=queueDeck==='all'?dueCards():rows.filter(x=>(x.deck_name||'Varsayılan deste')===queueDeck);queue=buildQueue(cards);index=Math.max(0,queue.indexOf(id));face=0;render()};
+$('studyOrder').onchange=()=>{const id=current()?.id;let cards=queueDeck==='all'?dueCards():rows.filter(x=>(x.deck_name||'Varsayılan deste')===queueDeck);if(queueFilter==='new')cards=cards.filter(x=>(x.knowledge_status||'new')==='new');else if(queueFilter==='learning')cards=cards.filter(x=>x.knowledge_status==='learning');else if(queueFilter==='learned')cards=cards.filter(x=>x.knowledge_status==='learned'||(x.state===2&&x.reps>=3));queue=buildQueue(cards);index=Math.max(0,queue.indexOf(id));face=0;render()};
 function parseFile(text,ext){
  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const result=[];
@@ -368,7 +368,15 @@ function renderDecks(){
   const d=document.createElement('div');d.className='deck';d.style.display='block';
   const head=document.createElement('div');const title=document.createElement('b');title.textContent=name;const small=document.createElement('small');small.textContent=cards.length+' kelime';head.append(title,small);
   const actions=document.createElement('div');actions.className='row';
-  const study=document.createElement('button');study.className='btn';study.textContent='Seti çalış';study.onclick=()=>{queue=buildQueue(cards);queueDeck=name;index=0;face=0;document.querySelector('[data-tab=study]').click();$('deckName').textContent=name;render()};actions.append(study);
+  const learned=cards.filter(x=>x.knowledge_status==='learned'||(x.state===2&&x.reps>=3)).length;
+  const learning=cards.filter(x=>x.knowledge_status==='learning'||(x.reps>0&&x.knowledge_status!=='learned')).length;
+  const fresh=cards.length-learned-learning;
+  const progress=document.createElement('div');progress.style.cssText='height:7px;background:#eee8f1;border-radius:99px;overflow:hidden;margin:10px 0 5px';
+  const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+(cards.length?Math.round(learned/cards.length*100):0)+'%;background:#22a06b;border-radius:99px';progress.append(fill);
+  const summary=document.createElement('small');summary.style.cssText='display:block;color:var(--muted);margin:4px 0 10px';summary.textContent=learned+' öğrenildi · '+learning+' öğreniliyor · '+fresh+' yeni';
+  const studySet=(filter)=>{const selected=cards.filter(x=>filter==='all'||(filter==='new'?(x.knowledge_status||'new')==='new':filter==='learning'?x.knowledge_status==='learning':x.knowledge_status==='learned'||(x.state===2&&x.reps>=3)));queue=buildQueue(selected);queueDeck=name;queueFilter=filter;index=0;face=0;document.querySelector('[data-tab=study]').click();$('deckName').textContent=name+(filter==='all'?'':' · '+({new:'Yeni',learning:'Öğreniliyor',learned:'Öğrenildi'}[filter]));render();};
+  const study=document.createElement('button');study.className='btn primary';study.textContent='Setin tamamını çalış';study.onclick=()=>studySet('all');actions.append(study);
+  [['new','Yeni kelimeler'],['learning','Öğreniliyor'],['learned','Öğrenildi']].forEach(([filter,label])=>{const b=document.createElement('button');b.className='btn';b.textContent=label;b.disabled=filter==='new'?fresh===0:filter==='learning'?learning===0:learned===0;b.onclick=()=>studySet(filter);actions.append(b)});
   const set=studySets.find(x=>x.name===name);
   if(set){
    const rename=document.createElement('button');rename.className='btn';rename.textContent='Adını değiştir';rename.onclick=async()=>{const next=prompt('Yeni set adı:',name);if(!next||!next.trim()||next.trim()===name)return;try{const nn=next.trim();const {error}=await supabase.from('study_sets').update({name:nn}).eq('id',set.id);if(error)throw error;for(const card of rows.filter(x=>x.deck_name===name))await upsert({...card,deck_name:nn});set.name=nn;renderDecks()}catch(e){alert('Set adı değiştirilemedi: '+e.message)}};
@@ -390,7 +398,7 @@ function renderDecks(){
    right.append(hsk,status);item.append(left,right);
    item.onclick=()=>{queue=buildQueue(cards);queueDeck=name;index=queue.indexOf(card.id);face=0;document.querySelector('[data-tab=study]').click();$('deckName').textContent=name;render()};list.append(item);
   });
-  d.append(head,actions,list);el.append(d);
+  d.append(head,summary,progress,actions,list);el.append(d);
  });
 }
 $('syncNow').onclick=loadData;
