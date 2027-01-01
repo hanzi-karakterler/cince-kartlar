@@ -41,10 +41,20 @@ Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return new Response("Method not allowed",{status:405,headers:cors});
  try{
-  const {text,knownWords=[],knownSentences=[],mode="vocab",level="HSK 4",count=10}=await req.json();
+  const {text="",knownWords=[],knownSentences=[],mode="vocab",level="HSK 4",count=10}=await req.json();
+  const apiKey=Deno.env.get("OPENAI_API_KEY");if(!apiKey)throw new Error("OPENAI_API_KEY Supabase secret olarak ayarlanmamış.");
+  if(mode==="quiz"){
+    const safeLevel=["HSK 3","HSK 4","HSK 5","HSK 6"].includes(level)?level:"HSK 4";
+    const safeCount=Math.max(5,Math.min(15,Number(count)||10));
+    const result=await askAI(apiKey,
+      `Sen deneyimli bir Mandarin Çince sınav hazırlayıcısısın. Öğrenciye ${safeLevel} seviyesinde, gerçek bir deneme sınavı hazırla. Öğrenci herhangi bir metin sağlamadı: önce bu seviyeye uygun, özgün ve doğal bir Çince okuma parçası oluştur. Ardından tam ${safeCount} çoktan seçmeli soru üret. Soruların dağılımı dengeli olsun: okuduğunu anlama, kelime bilgisi, kelimeyi bağlamda anlama, dilbilgisi ve uygun cümle/ifadeyi seçme. Okuma parçasına dayalı sorular mutlaka passage içeriğiyle cevaplanabilsin; diğer sorular aynı HSK seviyesinde bağımsız olabilir. HSK 3 kısa ve temel, HSK 4 orta, HSK 5 daha karmaşık, HSK 6 ileri düzey olsun. Her soruda tam 4 seçenek ver; yalnızca bir doğru cevap olsun; answer_index 0-3 arasında sıfır tabanlı indeks olsun. Her soru için kısa Türkçe açıklama ver. Soru kökleri Türkçe, Çince veya ikisinin karışımı olabilir; Çince hedef ifadeleri mutlaka Hanzi ile yaz. Aynı soruyu tekrar etme. JSON biçimi: {"passage":"...","questions":[{"question":"...","options":["...","...","...","..."],"answer_index":0,"explanation":"..."}]}. Tam olarak istenen soru sayısını üret.`,
+      {level:safeLevel,count:safeCount},6000);
+    const questions=Array.isArray(result.questions)?result.questions.slice(0,safeCount):[];
+    if(questions.length!==safeCount)throw new Error("Sınav tamamlanamadı. Yeniden oluşturmayı dene.");
+    return Response.json({passage:typeof result.passage==="string"?result.passage:"",questions},{headers:cors});
+  }
   if(typeof text!=="string"||!text.trim())return Response.json({error:"Çince metin gerekli."},{status:400,headers:cors});
   if(text.length>12000)return Response.json({error:"Metin en fazla 12.000 karakter olabilir."},{status:400,headers:cors});
-  const apiKey=Deno.env.get("OPENAI_API_KEY");if(!apiKey)throw new Error("OPENAI_API_KEY Supabase secret olarak ayarlanmamış.");
   if(mode==="word-list"){
     const list=text.split(/[\\r\\n]+/).map((w:string)=>w.trim()).filter(Boolean);
     if(!list.length)return Response.json({words:[]},{headers:cors});
@@ -71,10 +81,6 @@ Deno.serve(async(req)=>{
   if(mode==="grammar"){
     const result=await askAI(apiKey,`Sen Mandarin Çincesi dilbilgisi öğretmenisin. Türkçe açıkla. Metindeki önemli gramer yapılarını (ör. 把、被、了、过、着、虽然…但是、因为…所以、即使…也), cümle yapısını ve bağlaçları belirle. Her yapı için metinden orijinal örnek, pinyin, Türkçe anlam ve seviyeye uygun açıklama ver. Metinde bulunmayan yapıyı varmış gibi gösterme. JSON döndür: {"grammar":[{"pattern":"...","explanation_tr":"...","example":"...","pinyin":"...","translation":"..."}],"sentence_analysis":[{"sentence":"...","structure_tr":"..."}]}`,{text},3500);
    return Response.json({result},{headers:cors});
-  }
-  if(mode==="quiz"){
-    const result=await askAI(apiKey,`Sen Mandarin Çince öğretmenisin. Verilen metinden çoktan seçmeli sınav üret. Seviye ve soru sayısına uy. Sorular Türkçe olabilir; seçenekler ve hedef kelimeler Çince olabilir. Sorular metne dayanmalı. Her soruda 4 seçenek ve 0-3 arasında answer_index ver. JSON: {"questions":[{"question":"...","options":["...","...","...","..."],"answer_index":0,"explanation":"..."}]}`,{text,level,count},4500);
-   return Response.json({questions:Array.isArray(result.questions)?result.questions:[]},{headers:cors});
   }
   const wordsKnown=Array.isArray(knownWords)?knownWords.slice(0,3000):[];
   const sentencesKnown=Array.isArray(knownSentences)?knownSentences.slice(0,1000):[];
