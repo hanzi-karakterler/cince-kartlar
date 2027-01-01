@@ -61,6 +61,13 @@ Deno.serve(async(req)=>{
     const words=results.flatMap((item:any)=>Array.isArray(item.words)?item.words:[]);
     return Response.json({words},{headers:cors});
   }
+  if(mode==="practice-sentences"){
+    const learnedWords=Array.isArray(knownWords)?knownWords.slice(0,250):[];
+    const referenceSentences=Array.isArray(knownSentences)?knownSentences.slice(0,30):[];
+    if(learnedWords.length<3)return Response.json({sentences:[],message:"En az 3 öğrenilmiş kelime gerekli."},{headers:cors});
+    const result=await askAI(apiKey,`Sen Mandarin Çince öğretmenisin. Öğrencinin ÖĞRENDİĞİ kelimeleri kullanarak 10 yeni ve doğal Mandarin cümlesi üret. Mümkün olduğunca verilen kelimeleri kullan; her cümlede en az 2 öğrenilmiş kelime olsun. Verilen örnek cümlelerin uzunluğunu, dilbilgisi yapılarını, sözcük çeşitliliğini ve genel zorluk düzeyini taklit et; cümleleri kopyalama. Örnekler yoksa HSK 3-4 civarında, kısa-orta uzunlukta cümleler üret. Öğrencinin bilmediği çok sayıda yeni kelime ekleme; zorunlu yeni kelimeleri basit ve bağlamdan anlaşılır tut. Cümleler birbirinden farklı olsun. Her cümle için doğru ton işaretli pinyin ve doğal Türkçe çeviri ver. JSON: {"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`,{learnedWords,referenceSentences},3500);
+    return Response.json({sentences:Array.isArray(result.sentences)?result.sentences.slice(0,10):[]},{headers:cors});
+  }
   if(mode==="grammar"){
     const result=await askAI(apiKey,`Sen Mandarin Çincesi dilbilgisi öğretmenisin. Türkçe açıkla. Metindeki önemli gramer yapılarını (ör. 把、被、了、过、着、虽然…但是、因为…所以、即使…也), cümle yapısını ve bağlaçları belirle. Her yapı için metinden orijinal örnek, pinyin, Türkçe anlam ve seviyeye uygun açıklama ver. Metinde bulunmayan yapıyı varmış gibi gösterme. JSON döndür: {"grammar":[{"pattern":"...","explanation_tr":"...","example":"...","pinyin":"...","translation":"..."}],"sentence_analysis":[{"sentence":"...","structure_tr":"..."}]}`,{text},3500);
    return Response.json({result},{headers:cors});
