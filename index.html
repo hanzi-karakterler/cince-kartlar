@@ -219,14 +219,23 @@ $('analyzeText').onclick=async()=>{
   if(!candidates.length)out.textContent='Yeni kelime adayı bulunamadı.';
   const setNames=[...new Set([...rows.map(x=>x.deck_name).filter(Boolean),...studySets.map(x=>x.name)])];
   const candidateSetSelects=[];
+  let candidateBulkSelect=null;
+  if(candidates.length){
+   const bulkPanel=document.createElement('div');bulkPanel.className='deck';bulkPanel.style.display='block';
+   const bulkLabel=document.createElement('label');bulkLabel.className='muted';bulkLabel.textContent='Tüm kelimelerin ekleneceği set';
+   candidateBulkSelect=document.createElement('select');candidateBulkSelect.className='field';candidateBulkSelect.innerHTML='<option value="">Varsayılan deste</option>';setNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;candidateBulkSelect.append(o)});
+   const bulkAdd=document.createElement('button');bulkAdd.className='btn primary';bulkAdd.textContent='Tüm kelimeleri seçilen sete ekle';
+   bulkAdd.onclick=async()=>{const target=candidateBulkSelect.value||null;const pending=[...out.querySelectorAll('.candidate-word')].filter(w=>!w.dataset.saved);if(!pending.length)return;bulkAdd.disabled=true;let added=0;try{for(const wrap of pending){const item=wrap._candidateItem;const inputs=wrap.querySelectorAll('input');const py=inputs[0],tr=inputs[1];if(!py.value.trim()||!tr.value.trim())throw new Error(item.word+' için pinyin veya Türkçe anlamı boş.');const card={id:crypto.randomUUID(),hanzi:item.word,pinyin:py.value.trim(),turkish:tr.value.trim(),hsk:item.hsk||null,knowledge_status:'new',deck_name:target,due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};await upsert(card);wrap.dataset.saved='1';const save=wrap.querySelector('button');save.disabled=true;save.textContent='Eklendi';added++;} $('analysisStatus').textContent=added+' kelime seçilen sete eklendi.';render();}catch(err){$('analysisStatus').textContent=added+' kelime eklendi; işlem durdu: '+err.message;}finally{bulkAdd.disabled=false;}};
+   bulkPanel.append(bulkLabel,candidateBulkSelect,bulkAdd);out.append(bulkPanel);
+  }
   candidates.forEach((item,i)=>{
-   const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';
+   const wrap=document.createElement('div');wrap.className='deck candidate-word';wrap.style.display='block';wrap._candidateItem=item;
    const title=document.createElement('b');title.textContent=item.word;
    const meta=document.createElement('div');meta.className='muted';meta.textContent='HSK: '+(item.hsk||'Belirtilmedi');
    const context=document.createElement('div');context.className='muted';context.textContent='Kaynak cümle: '+(item.context||'');
    const py=document.createElement('input');py.className='field';py.value=item.pinyin||'';py.placeholder='Pinyin';
    const tr=document.createElement('input');tr.className='field';tr.value=item.turkish||'';tr.placeholder='Türkçe anlamı';
-   const setSelect=document.createElement('select');setSelect.className='field';setSelect.innerHTML='<option value="">Varsayılan deste</option>';setNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;setSelect.append(o)});candidateSetSelects.push(setSelect);setSelect.onchange=()=>candidateSetSelects.forEach(select=>{select.value=setSelect.value});
+   const setSelect=document.createElement('select');setSelect.className='field';setSelect.innerHTML='<option value="">Varsayılan deste</option>';setNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;setSelect.append(o)});candidateSetSelects.push(setSelect);setSelect.onchange=()=>{candidateSetSelects.forEach(select=>{select.value=setSelect.value});if(candidateBulkSelect)candidateBulkSelect.value=setSelect.value};if(candidateBulkSelect)setSelect.value=candidateBulkSelect.value;
    const save=document.createElement('button');save.className='btn primary';save.textContent='Seçilen sete ekle';
    save.onclick=async()=>{if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamı gerekli.');return}try{const card={id:crypto.randomUUID(),hanzi:item.word,pinyin:py.value.trim(),turkish:tr.value.trim(),hsk:item.hsk||null,knowledge_status:"new",deck_name:setSelect.value||null,due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);save.disabled=true;save.textContent='Eklendi';render()}catch(e){alert('Kart eklenemedi: '+e.message)}};
    wrap.append(title,meta,context,py,tr,setSelect,save);out.append(wrap);
