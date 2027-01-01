@@ -87,8 +87,8 @@ footer{font-weight:700}
  <div class="card" id="card" role="button" tabindex="0"><div class="eyebrow" id="eyebrow">ÇİNCE KARAKTER</div><div class="hanzi" id="hanzi">汉语</div><div class="pinyin" id="pinyin" hidden></div><div class="meaning" id="meaning" hidden></div><div class="hint" id="hint">Dokun: pinyin ve telaffuz</div></div>
  <div class="actions"><button class="btn" id="prev">← Önceki</button><button class="btn primary" id="listen">◖ Dinle</button><button class="btn" id="next">Sonraki →</button></div>
  <div class="section" style="margin-top:12px"><label class="muted" for="knowledgeStatus">Kelime durumum</label><select class="field" id="knowledgeStatus"><option value="new">Yeni</option><option value="learning">Öğreniliyor</option><option value="learned">Öğrenildi</option></select></div>
- <div class="answer-row"><button class="btn bad" id="hard">Zor</button><button class="btn good" id="easy">Kolay</button></div>
- <p class="muted" style="text-align:center">Telefonda sağa kaydır: Bildim · Sola kaydır: Bilmedim. İstersen Zor veya Kolay düğmesine dokun. FSRS tekrar zamanını hesaplar.</p>
+ <div class="answer-row"><button class="btn bad" id="markLearning">Öğreniliyor</button><button class="btn good" id="markLearned">Öğrenildi</button></div>
+ <p class="muted" style="text-align:center">Sola kaydır: Öğreniliyor · Sağa kaydır: Öğrenildi. Seçimin kelime durumuna kaydedilir.</p>
 </section>
 <section class="panel" id="library">
  <div class="section"><h2>Kelime dosyası içe aktar</h2><p class="muted">CSV, TSV veya TXT. Sütun sırası: Çince, Pinyin, Türkçe. UTF-8 önerilir.</p><label class="filebox"><b>＋ Dosya seç</b><div class="muted">.csv · .tsv · .txt</div><input id="file" type="file" accept=".csv,.tsv,.txt"></label><p class="muted" id="importStatus"></p><div id="importPreview"></div></div>
@@ -331,6 +331,17 @@ function speakChinese(text,rate=speechRate){
 }
 function speak(){let c=current();if(!c)return;speakChinese(c.hanzi)}
 function reveal(){if(!current())return;if(face===0){face=1;speak()}else if(face===1)face=2;else face=0;render()}
+async function setKnowledgeBySwipe(status){
+  const c=current();if(!c)return;
+  const previous=c.knowledge_status||'new';
+  c.knowledge_status=status;
+  try{
+   await upsert(c);
+   face=0;
+   if(index<queue.length-1)index++;else{queue=queue.filter(id=>id!==c.id);index=Math.min(index,Math.max(0,queue.length-1));}
+   render();notify(status==='learned'?'Kelime öğrenildi olarak kaydedildi.':'Kelime öğreniliyor olarak kaydedildi.',true);
+  }catch(e){c.knowledge_status=previous;notify('Durum kaydedilemedi: '+e.message);alert(e.message)}
+ }
 async function rate(ratingName){
  let c=current();if(!c||face<2){alert('Önce Türkçe anlamı aç.');return}
  const rating={again:Rating.Again,hard:Rating.Hard,good:Rating.Good,easy:Rating.Easy}[ratingName];
@@ -343,7 +354,7 @@ async function rate(ratingName){
 }
 document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');render()});
 $('knowledgeStatus').onchange=async()=>{const c=current();if(!c)return;const previous=c.knowledge_status||'new';c.knowledge_status=$('knowledgeStatus').value;try{await upsert(c);render();notify('Kelime durumu kaydedildi.',true)}catch(e){c.knowledge_status=previous;$('knowledgeStatus').value=previous;notify('Durum kaydedilemedi: '+e.message)}};
-$('card').onclick=reveal;$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal()}};$('listen').onclick=speak;$('hard').onclick=()=>rate('hard');$('easy').onclick=()=>rate('easy');
+$('card').onclick=reveal;$('card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal()}};$('listen').onclick=speak;$('markLearning').onclick=()=>setKnowledgeBySwipe('learning');$('markLearned').onclick=()=>setKnowledgeBySwipe('learned');
 $('next').onclick=()=>{index=Math.min(index+1,queue.length-1);face=0;render()};$('prev').onclick=()=>{index=Math.max(0,index-1);face=0;render()};
 $('studyOrder').onchange=()=>{const id=current()?.id;let cards=queueDeck==='all'?dueCards():rows.filter(x=>(x.deck_name||'Varsayılan deste')===queueDeck);if(queueFilter==='new')cards=cards.filter(x=>(x.knowledge_status||'new')==='new');else if(queueFilter==='learning')cards=cards.filter(x=>x.knowledge_status==='learning');else if(queueFilter==='learned')cards=cards.filter(x=>x.knowledge_status==='learned'||(x.state===2&&x.reps>=3));queue=buildQueue(cards);index=Math.max(0,queue.indexOf(id));face=0;render()};
 function parseFile(text,ext){
@@ -462,7 +473,7 @@ function renderDecks(){
  });
 }
 $('syncNow').onclick=loadData;
-let sx=0,sy=0;$('card').addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});$('card').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)){if(dx>0)rate('easy');else rate('again')}},{passive:true});
+let sx=0,sy=0;$('card').addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});$('card').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)){if(dx>0)setKnowledgeBySwipe('learned');else setKnowledgeBySwipe('learning')}},{passive:true});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 init();
 </script>
