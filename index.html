@@ -247,7 +247,8 @@ async function loadData(){
 }
 async function upsert(card){let payload={...card,user_id:user.id};let {data,error}=await supabase.from('flashcards').upsert(payload,{onConflict:'id'}).select().single();if(error)throw error;let i=rows.findIndex(x=>x.id===data.id);if(i<0)rows.push(data);else rows[i]=data;return data}
 function dueCards(){let t=Date.now();return rows.filter(c=>!c.due_at||new Date(c.due_at).getTime()<=t)}
-function buildQueue(cards){let ids=cards.map(c=>c.id);if($('studyOrder')?.value==='shuffle'){for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}return ids}\nfunction rebuild(){queue=buildQueue(dueCards());queueDeck='all';index=0;face=0;render()}
+function buildQueue(cards){let ids=cards.map(c=>c.id);if($('studyOrder')?.value==='shuffle'){for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}return ids}
+function rebuild(){queue=buildQueue(dueCards());queueDeck='all';index=0;face=0;render()}
 function current(){return rows.find(c=>c.id===queue[index])}
 function render(){
  let c=current(),due=dueCards().length,learned=rows.filter(x=>x.knowledge_status==='learned'||(x.reps>0&&x.state===2)).length;
