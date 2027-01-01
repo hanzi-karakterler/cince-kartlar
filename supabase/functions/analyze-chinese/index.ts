@@ -38,10 +38,20 @@ Deno.serve(async(req)=>{
   if(text.length>12000)return Response.json({error:"Metin en fazla 12.000 karakter olabilir."},{status:400,headers:cors});
   const apiKey=Deno.env.get("OPENAI_API_KEY");if(!apiKey)throw new Error("OPENAI_API_KEY Supabase secret olarak ayarlanmamış.");
   if(mode==="word-list"){
-    const list=text.split(/[\r\n]+/).map((w:string)=>w.trim()).filter(Boolean);
+    const list=text.split(/[\\r\\n]+/).map((w:string)=>w.trim()).filter(Boolean);
     if(!list.length)return Response.json({words:[]},{headers:cors});
-    const result=await askAI(apiKey,`Sen Mandarin Çince sözlük asistanısın. Sana satır satır verilmiş Çince kelime ve kalıplarını işle. Her satır için aynı ifadeyi word alanında koru; pinyin alanına doğru ton işaretli Mandarin pinyinini, turkish alanına kısa ve doğru Türkçe anlamını, hsk alanına uygun HSK seviyesini yaz. Yeni kelime ekleme, satırları birleştirme veya atlama. JSON: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"HSK 4"}]}.`,{words:list},5000);
-    return Response.json({words:Array.isArray(result.words)?result.words:[]},{headers:cors});
+    if(list.length>300)return Response.json({error:"Tek seferde en fazla 300 kelime aktarabilirsiniz."},{status:400,headers:cors});
+    const wordPrompt=`Sen Mandarin Çince sözlük asistanısın. Sana Çince kelime ve kalıpları verilecek. Her satırı ayrı işle ve aynı ifadeyi word alanında aynen koru. Pinyin alanına doğru ton işaretli Mandarin pinyinini, turkish alanına kısa ve doğru Türkçe anlamını, hsk alanına uygun HSK seviyesini yaz. Yeni kelime ekleme, satırları birleştirme veya atlama. Her girdi için bir sonuç üret. JSON: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"HSK 4"}]}.`;
+    const chunks:string[][]=[];
+    for(let i=0;i<list.length;i+=10)chunks.push(list.slice(i,i+10));
+    const results:any[]=[];
+    for(let i=0;i<chunks.length;i+=4){
+      const group=chunks.slice(i,i+4);
+      const completed=await Promise.all(group.map(batch=>askAI(apiKey,wordPrompt,{words:batch},1800)));
+      results.push(...completed);
+    }
+    const words=results.flatMap((item:any)=>Array.isArray(item.words)?item.words:[]);
+    return Response.json({words},{headers:cors});
   }
   if(mode==="grammar"){
     const result=await askAI(apiKey,`Sen Mandarin Çincesi dilbilgisi öğretmenisin. Türkçe açıkla. Metindeki önemli gramer yapılarını (ör. 把、被、了、过、着、虽然…但是、因为…所以、即使…也), cümle yapısını ve bağlaçları belirle. Her yapı için metinden orijinal örnek, pinyin, Türkçe anlam ve seviyeye uygun açıklama ver. Metinde bulunmayan yapıyı varmış gibi gösterme. JSON döndür: {"grammar":[{"pattern":"...","explanation_tr":"...","example":"...","pinyin":"...","translation":"..."}],"sentence_analysis":[{"sentence":"...","structure_tr":"..."}]}`,{text},3500);
