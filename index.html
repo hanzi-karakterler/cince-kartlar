@@ -41,7 +41,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:1px 
 <section class="panel" id="library">
  <div class="section"><h2>Kelime dosyası içe aktar</h2><p class="muted">CSV, TSV veya TXT. Sütun sırası: Çince, Pinyin, Türkçe. UTF-8 önerilir.</p><label class="filebox"><b>＋ Dosya seç</b><div class="muted">.csv · .tsv · .txt</div><input id="file" type="file" accept=".csv,.tsv,.txt"></label><p class="muted" id="importStatus"></p></div>
  <div class="section"><h2>Elle kelime ekle</h2><label class="muted">Çince</label><input class="field" id="newZh" placeholder="你好"><label class="muted">Pinyin</label><input class="field" id="newPy" placeholder="nǐ hǎo"><label class="muted">Türkçe</label><input class="field" id="newTr" placeholder="Merhaba"><button class="btn primary" id="addWord">Kelime ekle</button></div>
- <div class="section"><h2>Desteler</h2><div id="decks"></div></div>
+ <div class="section"><h2>Çalışma setleri</h2><p class="muted">Set oluşturabilir, adını değiştirebilir veya silebilirsin. Seti silmek kartları silmez; kartlar Varsayılan deste’ye taşınır.</p><div class="row"><input class="field" id="newSetName" placeholder="Örn. HSK 4 - Seyahat"><button class="btn primary" id="createSet">Set oluştur</button></div><div id="setStatus" class="tiny"></div><div id="decks"></div></div>
 </section>
 <section class="panel" id="sentences">
  <div class="section"><h2>Yeni cümle kartı</h2><label class="muted">Çince cümle</label><textarea class="field" id="sentenceZh" rows="3" placeholder="例如：我每天学习中文。"></textarea><label class="muted">Pinyin</label><input class="field" id="sentencePy" placeholder="Wǒ měitiān xuéxí Zhōngwén."><label class="muted">Türkçe anlamı</label><textarea class="field" id="sentenceTr" rows="2" placeholder="Her gün Çince çalışıyorum."></textarea><button class="btn primary" id="saveSentence">Cümle kartı ekle</button><p class="tiny" id="sentenceStatus"></p></div>
@@ -83,6 +83,16 @@ $('authToggle').onclick=()=>{isSignup=!isSignup;$('authTitle').textContent=isSig
 $('authSubmit').onclick=async()=>{if(!supabase)return;let email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8){setMessage('E-posta gir ve en az 8 karakterli şifre kullan.');return}$('authSubmit').disabled=true;try{let result=isSignup?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(isSignup&&!result.data.session)setMessage('E-postana doğrulama bağlantısı gönderdik.\nE-postanı doğrulayıp giriş yap.');else if(result.data.user){user=result.data.user;await loadData()}}catch(e){setMessage(e.message)}finally{$('authSubmit').disabled=false}};
 $('logout').onclick=async()=>{await supabase.auth.signOut();rows=[];showAuth()};
 
+let studySets=[];
+async function loadStudySets(){
+ const {data,error}=await supabase.from('study_sets').select('*').order('created_at',{ascending:true});
+ if(error)throw error;studySets=data||[];renderDecks();
+}
+$('createSet').onclick=async()=>{
+ const name=$('newSetName').value.trim();if(!name){$('setStatus').textContent='Set adı yaz.';return}
+ if([...studySets,...rows.filter(x=>x.deck_name).map(x=>({name:x.deck_name}))].some(x=>x.name.toLowerCase()===name.toLowerCase())){$('setStatus').textContent='Bu isimde bir set zaten var.';return}
+ try{const {data,error}=await supabase.from('study_sets').insert({user_id:user.id,name}).select().single();if(error)throw error;studySets.push(data);$('newSetName').value='';$('setStatus').textContent='Set oluşturuldu.';renderDecks()}catch(e){$('setStatus').textContent='Set oluşturulamadı: '+e.message}
+};
 let sentenceRows=[];
 async function loadSentences(){
  const box=$('sentenceList');
@@ -130,6 +140,7 @@ $('analyzeText').onclick=async()=>{
   const candidates=(data?.words||[]).filter(x=>x.word&&!knownWords.includes(x.word));
   $('analysisStatus').textContent=(data?.words?.length||0)+' kelime incelendi; '+candidates.length+' yeni kelime adayı bulundu.';
   if(!candidates.length)out.textContent='Yeni kelime adayı bulunamadı.';
+  const setNames=[...new Set([...rows.map(x=>x.deck_name).filter(Boolean),...studySets.map(x=>x.name)])];
   candidates.forEach((item,i)=>{
    const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';
    const title=document.createElement('b');title.textContent=item.word;
@@ -137,9 +148,10 @@ $('analyzeText').onclick=async()=>{
    const context=document.createElement('div');context.className='muted';context.textContent='Kaynak cümle: '+(item.context||'');
    const py=document.createElement('input');py.className='field';py.value=item.pinyin||'';py.placeholder='Pinyin';
    const tr=document.createElement('input');tr.className='field';tr.value=item.turkish||'';tr.placeholder='Türkçe anlamı';
-   const save=document.createElement('button');save.className='btn primary';save.textContent='Kelime kartıma ekle';
-   save.onclick=async()=>{if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamı gerekli.');return}try{const card={id:crypto.randomUUID(),hanzi:item.word,pinyin:py.value.trim(),turkish:tr.value.trim(),due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);save.disabled=true;save.textContent='Eklendi';render()}catch(e){alert('Kart eklenemedi: '+e.message)}};
-   wrap.append(title,meta,context,py,tr,save);out.append(wrap);
+   const setSelect=document.createElement('select');setSelect.className='field';setSelect.innerHTML='<option value="">Varsayılan deste</option>';setNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;setSelect.append(o)});
+   const save=document.createElement('button');save.className='btn primary';save.textContent='Seçilen sete ekle';
+   save.onclick=async()=>{if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamı gerekli.');return}try{const card={id:crypto.randomUUID(),hanzi:item.word,pinyin:py.value.trim(),turkish:tr.value.trim(),deck_name:setSelect.value||null,due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);save.disabled=true;save.textContent='Eklendi';render()}catch(e){alert('Kart eklenemedi: '+e.message)}};
+   wrap.append(title,meta,context,py,tr,setSelect,save);out.append(wrap);
   });
   const sentences=data?.sentences||[];
   if(!sentences.length)sentenceOut.textContent='Bu metinden cümle kartı önerisi çıkmadı.';
@@ -157,7 +169,7 @@ $('analyzeText').onclick=async()=>{
 };
 async function loadData(){
  showApp();$('connection').textContent='Bulut bağlı';notify('Buluttan veriler alınıyor…');
- try{let {data,error}=await supabase.from('flashcards').select('*').order('created_at');if(error)throw error;rows=data||[];await loadSentences();if(!rows.length){notify('Hesabın hazır. Örnek kelimeleri içe aktarabilir veya kendin ekleyebilirsin.',true)}else notify('Senkronizasyon tamamlandı.',true);rebuild()}catch(e){notify('Veriler yüklenemedi: '+e.message);alert('Veritabanı hatası: '+e.message)}
+ try{let {data,error}=await supabase.from('flashcards').select('*').order('created_at');if(error)throw error;rows=data||[];await loadSentences();await loadStudySets();if(!rows.length){notify('Hesabın hazır. Örnek kelimeleri içe aktarabilir veya kendin ekleyebilirsin.',true)}else notify('Senkronizasyon tamamlandı.',true);rebuild()}catch(e){notify('Veriler yüklenemedi: '+e.message);alert('Veritabanı hatası: '+e.message)}
 }
 async function upsert(card){let payload={...card,user_id:user.id};let {data,error}=await supabase.from('flashcards').upsert(payload,{onConflict:'id'}).select().single();if(error)throw error;let i=rows.findIndex(x=>x.id===data.id);if(i<0)rows.push(data);else rows[i]=data;return data}
 function dueCards(){let t=Date.now();return rows.filter(c=>!c.due_at||new Date(c.due_at).getTime()<=t)}
@@ -189,7 +201,26 @@ $('next').onclick=()=>{index=Math.min(index+1,queue.length-1);face=0;render()};$
 function parseFile(text,ext){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return[];let sep=ext==='tsv'?'\t':lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';return lines.map(line=>{let a=[],v='',q=false;for(let i=0;i<line.length;i++){let ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++}else q=!q}else if(ch===sep&&!q){a.push(v.trim());v=''}else v+=ch}a.push(v.trim());return a}).filter(a=>a.length>=3&&a[0]&&a[1]&&a[2]&&!/^(çince|chinese|hanzi|汉字)$/i.test(a[0]))}
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let ext=f.name.split('.').pop().toLowerCase(),data=parseFile(await f.text(),ext);if(!data.length)throw Error('Üç sütunlu satır bulunamadı.');let batch=data.map(x=>({user_id:user.id,hanzi:x[0],pinyin:x[1],turkish:x[2],due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null}));let {data:inserted,error}=await supabase.from('flashcards').insert(batch).select();if(error)throw error;rows.push(...inserted);rebuild();$('importStatus').textContent=`${inserted.length} kelime buluta yüklendi.`;notify('Dosya içe aktarıldı ve eşitlendi.',true)}catch(err){$('importStatus').textContent='Hata: '+err.message}e.target.value=''};
 $('addWord').onclick=async()=>{let hanzi=$('newZh').value.trim(),pinyin=$('newPy').value.trim(),turkish=$('newTr').value.trim();if(!hanzi||!pinyin||!turkish){alert('Üç alanı da doldur.');return}try{let c=await upsert({id:crypto.randomUUID(),hanzi,pinyin,turkish,...{due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null}});$('newZh').value=$('newPy').value=$('newTr').value='';rebuild();notify('Kelime buluta kaydedildi.',true)}catch(e){alert('Kaydedilemedi: '+e.message)}};
-function renderDecks(){let el=$('decks');el.innerHTML='';let groups=[...new Set(rows.map(x=>x.deck_name||'Varsayılan deste'))];if(!groups.length){el.textContent='Henüz kelime yok.';return}groups.forEach(name=>{let count=rows.filter(x=>(x.deck_name||'Varsayılan deste')===name).length;let d=document.createElement('div');d.className='deck';d.innerHTML=`<div><b></b><small>${count} kelime</small></div><button class="btn">Çalış</button>`;d.querySelector('b').textContent=name;d.querySelector('button').onclick=()=>{queue=rows.filter(x=>(x.deck_name||'Varsayılan deste')===name&&(!x.due_at||new Date(x.due_at)<=now())).map(x=>x.id);index=0;face=0;document.querySelector('[data-tab=study]').click()};el.append(d)})}
+function renderDecks(){
+ let el=$('decks');el.innerHTML='';
+ const names=[...new Set([...studySets.map(x=>x.name),...rows.map(x=>x.deck_name||'Varsayılan deste')])];
+ if(!names.length){el.textContent='Henüz set yok. Yukarıdan bir set oluşturabilirsin.';return}
+ names.forEach(name=>{
+  const count=rows.filter(x=>(x.deck_name||'Varsayılan deste')===name).length;
+  const d=document.createElement('div');d.className='deck';d.style.display='block';
+  const head=document.createElement('div');const title=document.createElement('b');title.textContent=name;const small=document.createElement('small');small.textContent=count+' kelime';head.append(title,small);
+  const actions=document.createElement('div');actions.className='row';
+  const study=document.createElement('button');study.className='btn';study.textContent='Çalış';study.onclick=()=>{queue=rows.filter(x=>(x.deck_name||'Varsayılan deste')===name&&(!x.due_at||new Date(x.due_at)<=now())).map(x=>x.id);index=0;face=0;document.querySelector('[data-tab=study]').click();render()};
+  actions.append(study);
+  const set=studySets.find(x=>x.name===name);
+  if(set){
+   const rename=document.createElement('button');rename.className='btn';rename.textContent='Adını değiştir';rename.onclick=async()=>{const next=prompt('Yeni set adı:',name);if(!next||!next.trim()||next.trim()===name)return;try{const nn=next.trim();const {error}=await supabase.from('study_sets').update({name:nn}).eq('id',set.id);if(error)throw error;const cards=rows.filter(x=>x.deck_name===name);for(const c of cards)await upsert({...c,deck_name:nn});set.name=nn;renderDecks()}catch(e){alert('Set adı değiştirilemedi: '+e.message)}};
+   const del=document.createElement('button');del.className='btn';del.textContent='Sil';del.onclick=async()=>{if(!confirm('"'+name+'" setini silmek istiyor musun? Kartlar silinmeyecek, Varsayılan deste’ye taşınacak.'))return;try{for(const c of rows.filter(x=>x.deck_name===name))await upsert({...c,deck_name:null});const {error}=await supabase.from('study_sets').delete().eq('id',set.id);if(error)throw error;studySets=studySets.filter(x=>x.id!==set.id);renderDecks()}catch(e){alert('Set silinemedi: '+e.message)}};
+   actions.append(rename,del);
+  }
+  d.append(head,actions);el.append(d);
+ });
+}
 $('syncNow').onclick=loadData;
 let sx=0,sy=0;$('card').addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});$('card').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)){if(face<2){face=2;render()}else rate(dx>0?'good':'again')}},{passive:true});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
