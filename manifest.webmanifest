@@ -1,0 +1,9 @@
+{
+  "name": "汉语卡片 - Çince Türkçe Kelime Kartları",
+  "short_name": "汉语卡片",
+  "lang": "tr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffaf3",
+  "theme_color": "#f8e9e7"
+}
