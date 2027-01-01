@@ -5,7 +5,7 @@ const reviewSystem = `İkinci tur Mandarin Çince sözlük denetçisisin. Orijin
 function splitIntoBatches(input:string):string[]{
  const sentences=input.match(/[^。！？!?；;\n]+[。！？!?；;]?|[^\n]+/g)?.map(s=>s.trim()).filter(Boolean)??[];
  const batches:string[]=[];let current:string[]=[];
- for(const sentence of sentences){current.push(sentence);if(current.length>=3){batches.push(current.join("\n"));current=[];}}
+ for(const sentence of sentences){current.push(sentence);if(current.length>=1){batches.push(current.join("\n"));current=[];}}
  if(current.length)batches.push(current.join("\n"));return batches.length?batches:[input];
 }
 async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxTokens:number){
