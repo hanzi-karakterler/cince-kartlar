@@ -218,6 +218,7 @@ $('analyzeText').onclick=async()=>{
   $('analysisStatus').textContent=(data?.words?.length||0)+' kelime incelendi; '+candidates.length+' yeni kelime adayı bulundu.';
   if(!candidates.length)out.textContent='Yeni kelime adayı bulunamadı.';
   const setNames=[...new Set([...rows.map(x=>x.deck_name).filter(Boolean),...studySets.map(x=>x.name)])];
+  const candidateSetSelects=[];
   candidates.forEach((item,i)=>{
    const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';
    const title=document.createElement('b');title.textContent=item.word;
@@ -225,7 +226,7 @@ $('analyzeText').onclick=async()=>{
    const context=document.createElement('div');context.className='muted';context.textContent='Kaynak cümle: '+(item.context||'');
    const py=document.createElement('input');py.className='field';py.value=item.pinyin||'';py.placeholder='Pinyin';
    const tr=document.createElement('input');tr.className='field';tr.value=item.turkish||'';tr.placeholder='Türkçe anlamı';
-   const setSelect=document.createElement('select');setSelect.className='field';setSelect.innerHTML='<option value="">Varsayılan deste</option>';setNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;setSelect.append(o)});
+   const setSelect=document.createElement('select');setSelect.className='field';setSelect.innerHTML='<option value="">Varsayılan deste</option>';setNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;setSelect.append(o)});candidateSetSelects.push(setSelect);setSelect.onchange=()=>candidateSetSelects.forEach(select=>{select.value=setSelect.value});
    const save=document.createElement('button');save.className='btn primary';save.textContent='Seçilen sete ekle';
    save.onclick=async()=>{if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamı gerekli.');return}try{const card={id:crypto.randomUUID(),hanzi:item.word,pinyin:py.value.trim(),turkish:tr.value.trim(),hsk:item.hsk||null,knowledge_status:"new",deck_name:setSelect.value||null,due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);save.disabled=true;save.textContent='Eklendi';render()}catch(e){alert('Kart eklenemedi: '+e.message)}};
    wrap.append(title,meta,context,py,tr,setSelect,save);out.append(wrap);
