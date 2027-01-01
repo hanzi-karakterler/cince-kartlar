@@ -22,13 +22,15 @@ Deno.serve(async (req) => {
     const apiKey = Deno.env.get("OPENAI_API_KEY");
     if (!apiKey) throw new Error("OPENAI_API_KEY Supabase secret olarak ayarlanmamış.");
 
-    const system = `Sen Çince (Mandarin) öğretimi konusunda uzman bir sözlük ve metin analizörüsün. Kullanıcının verdiği metindeki anlamlı Çince kelime/bileşik kelimeleri belirle. Her kelime için:
+    const system = `Sen Çince (Mandarin) öğretimi konusunda uzman bir sözlük ve metin analizörüsün. Kullanıcının verdiği metindeki anlamlı Çince kelime/bileşik kelimeleri ve öğretici örnek cümleleri belirle. Her kelime için:
 - word: sadeleştirilmiş Çince yazım
 - pinyin: doğru ton işaretli Hanyu Pinyin
 - turkish: bağlama uygun kısa Türkçe anlam
 - hsk: HSK 1, HSK 2, HSK 3, HSK 4, HSK 5, HSK 6, HSK 7-9 veya "HSK dışı". Emin değilsen "Belirsiz" yaz.
 - context: kelimenin geçtiği orijinal tam cümle (metinden aynen al).
-Yalnızca metinde gerçekten geçen kelimeleri döndür. Tek karakterli dilbilgisi parçacıklarını (的、了、着、过、吗、呢、吧 vb.) ayrı kelime olarak çıkarma. Kişi/yer adlarını yalnızca öğretim açısından anlamlıysa dahil et. knownWords listesindeki kelimeleri kesinlikle döndürme. Kısmi eşleşme yapma; kelime sınırlarına dikkat et. Birleşik kelimeleri anlamsız parçalara bölme. Türkçe açıklamalar doğal ve kısa olsun. Yanıtı yalnızca istenen JSON şemasında üret.`;
+Yalnızca metinde gerçekten geçen kelimeleri döndür. Tek karakterli dilbilgisi parçacıklarını (的、了、着、过、吗、呢、吧 vb.) ayrı kelime olarak çıkarma. Kişi/yer adlarını yalnızca öğretim açısından anlamlıysa dahil et. knownWords listesindeki kelimeleri kesinlikle döndürme. Kısmi eşleşme yapma; kelime sınırlarına dikkat et. Birleşik kelimeleri anlamsız parçalara bölme. Türkçe açıklamalar doğal ve kısa olsun.
+Ayrıca metinden 3-8 adet öğretici cümle seç (metin kısa ise daha az). Her cümle için chinese_sentence, pinyin (ton işaretli), turkish alanlarını üret. Cümleleri metinden aynen al; anlamı değiştirme. Kelime listesinde context alanlarını kaynak cümle olarak koru.
+JSON yanıtı şu yapıda olsun: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}],"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -50,7 +52,7 @@ Yalnızca metinde gerçekten geçen kelimeleri döndür. Tek karakterli dilbilgi
     }
     const payload = await response.json();
     const parsed = JSON.parse(payload.choices?.[0]?.message?.content || "{}");
-    return Response.json({ words: Array.isArray(parsed.words) ? parsed.words : [] }, { headers: cors });
+    return Response.json({ words: Array.isArray(parsed.words) ? parsed.words : [], sentences: Array.isArray(parsed.sentences) ? parsed.sentences : [] }, { headers: cors });
   } catch (error) {
     console.error(error);
     return Response.json({ error: error instanceof Error ? error.message : "Beklenmeyen hata." }, { status: 500, headers: cors });
