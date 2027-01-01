@@ -109,27 +109,38 @@ $('saveSentence').onclick=async()=>{
  try{const {data,error}=await supabase.from('sentence_cards').insert({user_id:user.id,chinese_sentence,pinyin,turkish}).select().single();if(error)throw error;sentenceRows.unshift(data);renderSentences();$('sentenceZh').value=$('sentencePy').value=$('sentenceTr').value='';$('sentenceStatus').textContent='Cümle kartı kaydedildi ve buluta eşitlendi.'}
  catch(e){$('sentenceStatus').textContent='Kaydedilemedi: '+e.message}
 };
-$('analyzeText').onclick=()=>{
- const raw=$('analysisText').value.trim(),out=$('analysisResults');out.innerHTML='';
+$('analyzeText').onclick=async()=>{
+ const raw=$('analysisText').value.trim(),out=$('analysisResults');
+ out.innerHTML='';
  if(!raw){$('analysisStatus').textContent='Önce bir Çince metin yapıştır.';return}
- if(!('Segmenter' in Intl)){ $('analysisStatus').textContent='Bu tarayıcı Çince kelime bölümlemeyi desteklemiyor.';return}
- const seg=new Intl.Segmenter('zh',{granularity:'word'});
- const tokens=[...seg.segment(raw)].filter(x=>x.isWordLike).map(x=>x.segment).filter(x=>/[\u3400-\u9fff]/.test(x));
- const unique=[...new Set(tokens)];
- const known=new Set(rows.map(x=>(x.hanzi||'').trim()));
- const candidates=unique.filter(w=>!known.has(w));
- $('analysisStatus').textContent=unique.length+' farklı kelime bulundu. '+(unique.length-candidates.length)+' tanesi mevcut kartlarında; '+candidates.length+' yeni aday.';
- if(!candidates.length){out.textContent='Yeni kelime adayı bulunamadı.';return}
- candidates.forEach((word,i)=>{
-  const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';
-  const title=document.createElement('b');title.textContent=word;
-  const context=document.createElement('div');context.className='muted';context.textContent='Metin: '+raw.slice(Math.max(0,raw.indexOf(word)-18),Math.min(raw.length,raw.indexOf(word)+word.length+24));
-  const py=document.createElement('input');py.className='field';py.placeholder='Pinyin';py.id='candidatePy'+i;
-  const tr=document.createElement('input');tr.className='field';tr.placeholder='Türkçe anlamı';tr.id='candidateTr'+i;
-  const save=document.createElement('button');save.className='btn primary';save.textContent='Kelime kartıma ekle';
-  save.onclick=async()=>{if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamını gir.');return}try{const card={id:crypto.randomUUID(),hanzi:word,pinyin:py.value.trim(),turkish:tr.value.trim(),due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);known.add(word);save.disabled=true;save.textContent='Eklendi';render()}catch(e){alert('Kart eklenemedi: '+e.message)}};
-  wrap.append(title,context,py,tr,save);out.append(wrap);
- });
+ if(!/[\\u3400-\\u9fff]/.test(raw)){$('analysisStatus').textContent='Metinde Çince karakter bulunamadı.';return}
+ $('analyzeText').disabled=true;$('analysisText').disabled=true;
+ $('analysisStatus').textContent='Metin yapay zekâ ile inceleniyor…';
+ try{
+  const knownWords=rows.map(x=>x.hanzi).filter(Boolean);
+  const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{text:raw,knownWords}});
+  if(error)throw error;
+  const candidates=(data?.words||[]).filter(x=>x.word&&!knownWords.includes(x.word));
+  $('analysisStatus').textContent=(data?.words?.length||0)+' kelime incelendi; '+candidates.length+' yeni kelime adayı bulundu.';
+  if(!candidates.length){out.textContent='Yeni kelime adayı bulunamadı.';return}
+  candidates.forEach((item,i)=>{
+   const wrap=document.createElement('div');wrap.className='deck';wrap.style.display='block';
+   const title=document.createElement('b');title.textContent=item.word;
+   const meta=document.createElement('div');meta.className='muted';meta.textContent='HSK: '+(item.hsk||'Belirtilmedi');
+   const context=document.createElement('div');context.className='muted';context.textContent='Kaynak cümle: '+(item.context||'');
+   const py=document.createElement('input');py.className='field';py.value=item.pinyin||'';py.placeholder='Pinyin';
+   const tr=document.createElement('input');tr.className='field';tr.value=item.turkish||'';tr.placeholder='Türkçe anlamı';
+   const save=document.createElement('button');save.className='btn primary';save.textContent='Kelime kartıma ekle';
+   save.onclick=async()=>{
+    if(!py.value.trim()||!tr.value.trim()){alert('Pinyin ve Türkçe anlamı gerekli.');return}
+    try{const card={id:crypto.randomUUID(),hanzi:item.word,pinyin:py.value.trim(),turkish:tr.value.trim(),due_at:iso(now()),stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,reps:0,lapses:0,state:0,last_review:null};const {data,error}=await supabase.from('flashcards').insert({...card,user_id:user.id}).select().single();if(error)throw error;rows.push(data);save.disabled=true;save.textContent='Eklendi';render()}
+    catch(e){alert('Kart eklenemedi: '+e.message)}
+   };
+   wrap.append(title,meta,context,py,tr,save);out.append(wrap);
+  });
+ }catch(e){
+  $('analysisStatus').textContent='AI analiz servisine ulaşılamadı: '+(e.message||e)+'. Kurulum adımlarını tamamlamak gerekiyor.';
+ }finally{$('analyzeText').disabled=false;$('analysisText').disabled=false}
 };
 async function loadData(){
  showApp();$('connection').textContent='Bulut bağlı';notify('Buluttan veriler alınıyor…');
