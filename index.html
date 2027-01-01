@@ -383,7 +383,10 @@ function renderDecks(){
    actions.append(rename);
   }
   const del=document.createElement('button');del.className='btn';del.textContent='Desteyi kalıcı sil';del.onclick=async()=>{if(!confirm('"'+name+'" destesini ve içindeki '+cards.length+' kelimeyi kalıcı olarak silmek istiyor musun? Bu işlem geri alınamaz.'))return;try{const ids=cards.map(card=>card.id);if(ids.length){const {error}=await supabase.from('flashcards').delete().in('id',ids);if(error)throw error;}if(set){const {error}=await supabase.from('study_sets').delete().eq('id',set.id);if(error)throw error;studySets=studySets.filter(x=>x.id!==set.id);}rows=rows.filter(card=>!ids.includes(card.id));if(queueDeck===name){queue=[];queueDeck='all';index=0;face=0;}render();notify('Deste ve içindeki kelimeler kalıcı olarak silindi.',true)}catch(e){alert('Deste silinemedi: '+e.message)}};actions.append(del);
-  const list=document.createElement('div');list.style.cssText='margin-top:12px;border-top:1px solid var(--line);padding-top:8px';
+  const list=document.createElement('div');list.style.cssText='margin-top:12px;border-top:1px solid var(--line);padding-top:8px';list.hidden=true;
+  const toggleWords=document.createElement('button');toggleWords.className='btn';toggleWords.type='button';toggleWords.textContent='Kelimeleri göster ('+cards.length+')';toggleWords.setAttribute('aria-expanded','false');
+  toggleWords.onclick=()=>{list.hidden=!list.hidden;toggleWords.textContent=(list.hidden?'Kelimeleri göster (':'Kelimeleri gizle (')+cards.length+')';toggleWords.setAttribute('aria-expanded',String(!list.hidden));};
+  actions.append(toggleWords);
   cards.forEach(card=>{
    const item=document.createElement('button');item.type='button';item.style.cssText='width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:0;border-radius:13px;padding:10px 12px;margin:4px 0;background:#fff8fb;color:var(--ink);font:inherit;cursor:pointer';
    const left=document.createElement('span');left.style.cssText='display:flex;align-items:center;gap:10px;min-width:0';
