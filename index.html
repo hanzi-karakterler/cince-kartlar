@@ -337,7 +337,17 @@ async function setKnowledgeBySwipe(status){
   try{
    await upsert(c);
    face=0;
-   if(index<queue.length-1)index++;else{queue=queue.filter(id=>id!==c.id);index=Math.min(index,Math.max(0,queue.length-1));}
+   // Keep the active study session inside the selected deck and status filter.
+   queue=queue.filter(id=>{
+    if(id===c.id)return false;
+    const item=rows.find(x=>x.id===id);if(!item)return false;
+    if(queueDeck!=='all'&&(item.deck_name||'Varsayılan deste')!==queueDeck)return false;
+    if(queueFilter==='new'&&(item.knowledge_status||'new')!=='new')return false;
+    if(queueFilter==='learning'&&item.knowledge_status!=='learning')return false;
+    if(queueFilter==='learned'&&!(item.knowledge_status==='learned'||(item.state===2&&item.reps>=3)))return false;
+    return true;
+   });
+   index=Math.min(index,Math.max(0,queue.length-1));
    render();notify(status==='learned'?'Kelime öğrenildi olarak kaydedildi.':'Kelime öğreniliyor olarak kaydedildi.',true);
   }catch(e){c.knowledge_status=previous;notify('Durum kaydedilemedi: '+e.message);alert(e.message)}
  }
