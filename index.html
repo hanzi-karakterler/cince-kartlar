@@ -193,9 +193,9 @@ $('generatePractice').onclick=async()=>{
   const knownWords=learned.map(x=>({word:x.hanzi,pinyin:x.pinyin,hsk:x.hsk||null}));
   const referenceSentences=sentenceRows.slice(0,20).map(x=>x.chinese_sentence).filter(Boolean);
   const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'practice-sentences',knownWords,knownSentences:referenceSentences}});
-  if(error)throw error;practiceSentences=Array.isArray(data.sentences)?data.sentences:[];
+  if(error)throw error;practiceSentences=Array.isArray(data.sentences)?data.sentences.slice(0,1):[];
   if(!practiceSentences.length)throw new Error(data.message||'Cümle oluşturulamadı.');
-  renderPracticeSentences();$('practiceStatus').textContent=practiceSentences.length+' yeni cümle hazır. Önce sesli okumayı dene, sonra karakterleri ve pinyini aç.';
+  renderPracticeSentences();$('practiceStatus').textContent='1 yeni cümle hazır. Önce sesli okumayı dene, sonra karakterleri ve pinyini aç.';
  }catch(err){$('practiceStatus').textContent='Cümleler oluşturulamadı: '+err.message}
  finally{button.disabled=false;button.textContent='Yeni çalışma cümleleri oluştur'}
 };
