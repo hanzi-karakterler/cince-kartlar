@@ -738,6 +738,70 @@ nav,header,.hero-header,.panda-banner{
  box-shadow:0 15px 0 #351052,0 27px 48px #16052f99,inset 0 8px 18px #ffffff66,inset 0 -12px 22px #27104d66!important;
 }
 
+
+
+/* READABILITY FIX: home dashboard cards must be dark jelly, never pale */
+#home .home-card,
+#home .home-card.today-card,
+#home .home-card.streak-card,
+#home .home-card.overall-card,
+#home .home-card.set-card,
+#home .home-card.week-card,
+#home .home-card.distribution-card{
+ color:#fff!important;
+ background:linear-gradient(145deg,#8d236f 0%,#642a91 48%,#294b98 100%)!important;
+ border:2px solid #ffb9e3!important;
+ box-shadow:0 10px 0 #2d104d,0 20px 36px #16052f99,inset 0 5px 14px #ffffff38,inset 0 -12px 22px #210c4d66!important;
+}
+#home .home-card:nth-child(6n+2){background:linear-gradient(145deg,#9d286e,#6e318e,#3c438f)!important}
+#home .home-card:nth-child(6n+3){background:linear-gradient(145deg,#126e83,#23529a,#56368f)!important}
+#home .home-card:nth-child(6n+4){background:linear-gradient(145deg,#087c78,#286b91,#4b3a91)!important}
+#home .home-card:nth-child(6n+5){background:linear-gradient(145deg,#9b3b64,#75408f,#344b91)!important}
+#home .home-card:nth-child(6n){background:linear-gradient(145deg,#a04a35,#8a356d,#493c91)!important}
+#home .home-card h2,
+#home .home-card h2 *,
+#home .home-card p,
+#home .home-card span,
+#home .home-card small,
+#home .home-card b,
+#home .home-card strong{
+ color:#fff!important;
+ text-shadow:0 2px 5px #210b4e88!important;
+}
+#home .home-card .today-tasks div{
+ color:#fff!important;
+ background:linear-gradient(145deg,#d13b91,#7d3ca5)!important;
+ border:1px solid #ffc4e8!important;
+ box-shadow:0 4px 0 #4c1d69,inset 0 3px 7px #ffffff42!important;
+}
+#home .today-ring>div,
+#home .overall-ring,
+#home .home-pie{
+ color:#fff!important;
+ background-color:#542477!important;
+}
+#home .today-ring>div{background:linear-gradient(145deg,#59216f,#3b327f)!important}
+#home .today-ring strong,#home .today-ring span{color:#fff!important}
+#home .streak-bubble{
+ color:#fff!important;background:linear-gradient(145deg,#ff5798,#a632a0)!important;
+ border-color:#ffc5e8!important;box-shadow:inset 0 4px 9px #fff6,0 7px 0 #54205f!important;
+}
+#home .streak-bubble strong{color:#fff!important}
+#home .set-card .field{
+ color:#fff!important;background:linear-gradient(145deg,#3f286f,#263b80)!important;
+ border-color:#e79bd0!important;
+}
+#home .set-progress-caption,#home .set-progress-caption b{color:#fff!important}
+#home .week-chart{border-color:#e59bd2!important}
+#home .week-col small{color:#fff!important}
+#home .home-heading-icon{
+ color:#fff!important;background:linear-gradient(145deg,#ed4b9b,#7742bd)!important;
+ border:1px solid #ffc6e9!important;box-shadow:0 4px 0 #431650,inset 0 3px 6px #fff6!important;
+}
+#home .home-start{
+ color:#fff!important;background:linear-gradient(145deg,#ff5798,#a52e83)!important;
+}
+
 </style>
 </head>
 <body>
