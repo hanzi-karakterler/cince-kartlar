@@ -186,8 +186,8 @@ function renderPracticeSentences(){
  });
 }
 $('generatePractice').onclick=async()=>{
- const learned=rows.filter(x=>x.knowledge_status==='learned'||(x.state===2&&x.reps>=3));
- if(learned.length<3){$('practiceStatus').textContent='Önce en az 3 kelimeyi Öğrenildi olarak işaretle veya tekrarlarla öğrenme aşamasını tamamla.';return}
+ const learned=rows.filter(x=>x.knowledge_status==='learned'||x.knowledge_status==='learning'||(x.state===2&&x.reps>0));
+ if(learned.length<3){$('practiceStatus').textContent='Cümle oluşturmak için en az 3 kelimeyi Öğreniliyor veya Öğrenildi olarak işaretle.';return}
  const button=$('generatePractice');button.disabled=true;button.textContent='Cümleler hazırlanıyor…';$('practiceStatus').textContent='Öğrendiğin kelimeler ve kayıtlı cümlelerin zorluk düzeyi inceleniyor…';
  try{
   const knownWords=learned.map(x=>({word:x.hanzi,pinyin:x.pinyin,hsk:x.hsk||null}));
