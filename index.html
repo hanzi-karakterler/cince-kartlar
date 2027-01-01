@@ -1397,7 +1397,7 @@ let activeQuiz=[],quizGraded=false;
 $('createQuiz').onclick=async()=>{
  $('createQuiz').disabled=true;$('quizStatus').textContent='Yapay zekâ okuma parçasını ve soruları hazırlıyor…';
  $('quizResults').innerHTML='';$('quizPassage').classList.add('hidden');$('quizPassage').textContent='';$('quizScore').textContent='';
- $('gradeQuiz').classList.add('hidden');quizGraded=false;
+ $('gradeQuiz').classList.add('hidden');$('gradeQuiz').disabled=false;quizGraded=false;
  try{
   const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'quiz',level:$('quizLevel').value,count:Number($('quizCount').value)}});
   if(error)throw error;
