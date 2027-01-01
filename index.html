@@ -83,6 +83,7 @@ footer{font-weight:700}
 <section class="panel active" id="study">
  <div class="stats"><div class="stat"><small>Toplam kelime</small><strong id="total">0</strong></div><div class="stat"><small>Bugün öğrenilecek</small><strong id="due">0</strong></div><div class="stat"><small>Öğrenilen</small><strong id="learned">0</strong></div></div>
  <div class="progress"><span id="bar"></span></div><div class="study-top"><span id="deckName">Tüm kelimeler</span><span id="position">0 / 0</span></div><div class="row" style="margin:0 0 12px"><label class="muted" for="studyOrder" style="align-self:center;flex:0 0 auto">Kart sırası</label><select class="field" id="studyOrder" style="margin:0;max-width:220px"><option value="ordered">Sıralı</option><option value="shuffle">Karışık</option></select></div>
+ <div class="row" style="margin:0 0 12px;align-items:center"><label class="muted" for="speechRate" style="align-self:center;flex:0 0 auto">Ses hızı</label><select class="field" id="speechRate" style="margin:0;max-width:220px"><option value="0.5">0,50× · Çok yavaş</option><option value="0.75">0,75× · Yavaş</option><option value="0.9" selected>0,90× · Normal</option><option value="1">1,00× · Standart</option></select></div>
  <div class="card" id="card" role="button" tabindex="0"><div class="eyebrow" id="eyebrow">ÇİNCE KARAKTER</div><div class="hanzi" id="hanzi">汉语</div><div class="pinyin" id="pinyin" hidden></div><div class="meaning" id="meaning" hidden></div><div class="hint" id="hint">Dokun: pinyin ve telaffuz</div></div>
  <div class="actions"><button class="btn" id="prev">← Önceki</button><button class="btn primary" id="listen">◖ Dinle</button><button class="btn" id="next">Sonraki →</button></div>
  <div class="section" style="margin-top:12px"><label class="muted" for="knowledgeStatus">Kelime durumum</label><select class="field" id="knowledgeStatus"><option value="new">Yeni</option><option value="learning">Öğreniliyor</option><option value="learned">Öğrenildi</option></select></div>
@@ -127,7 +128,7 @@ import * as pdfjsLib from 'https://esm.sh/pdfjs-dist@4.10.38';
 import mammoth from 'https://esm.sh/mammoth@1.9.0';
 const $=id=>document.getElementById(id);
 const cfg=window.APP_CONFIG||{};
-let supabase=null,user=null,rows=[],queue=[],index=0,face=0,deckFilter='all',isSignup=false,queueDeck='all',queueFilter='all';
+let supabase=null,user=null,rows=[],queue=[],index=0,face=0,deckFilter='all',isSignup=false,queueDeck='all',queueFilter='all',speechRate=0.9;
 let scheduler=new FSRS(generatorParameters({enable_fuzz:true}));
 const now=()=>new Date();
 const iso=d=>d.toISOString();
@@ -272,6 +273,7 @@ function render(){
  $('prev').disabled=index<=0;$('next').disabled=index>=queue.length-1;
  $('sTotal').textContent=rows.length;$('sDue').textContent=due;$('sLearned').textContent=learned;$('sBar').style.width=(rows.length?learned/rows.length*100:0)+'%';renderLearningStats();$('summary').textContent=`${rows.length} kelimen var. ${due} kartın tekrarı geldi. ${learned} kart öğrenme aşamasını geçti.`;renderDecks();
 }
+$('speechRate').onchange=e=>{speechRate=Number(e.target.value)||0.9};
 function speakChinese(text){
  if(!text||!('speechSynthesis' in window))return;
  const synth=window.speechSynthesis;
@@ -284,7 +286,7 @@ function speakChinese(text){
  const utterance=new SpeechSynthesisUtterance(text);
  utterance.lang=preferred?.lang||'zh-CN';
  if(preferred)utterance.voice=preferred;
- utterance.rate=0.9;
+ utterance.rate=speechRate;
  utterance.pitch=1;
  utterance.volume=1;
  synth.speak(utterance);
