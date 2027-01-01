@@ -315,6 +315,91 @@ body{
  .week-chart{height:125px}
 }
 
+
+/* EXTRA JELLY MODE — glossy candy glass, pillowy depth */
+:root{--jelly-pink:#ff9fbe;--jelly-lilac:#d8baf7;--jelly-mint:#a9dfc8;--jelly-cream:#fff8fb}
+#home{position:relative}
+#home .home-card{
+ border:2px solid rgba(255,255,255,.96)!important;
+ border-radius:36px!important;
+ background:
+  radial-gradient(ellipse at 18% 0%,rgba(255,255,255,.98) 0,rgba(255,255,255,.5) 23%,transparent 48%),
+  radial-gradient(ellipse at 100% 100%,rgba(236,214,255,.38),transparent 48%),
+  linear-gradient(145deg,#fffafd 0%,#ffedf5 48%,#f8f0ff 100%)!important;
+ box-shadow:
+  0 18px 34px rgba(202,145,181,.18),
+  0 5px 10px rgba(205,158,192,.1),
+  inset 0 4px 7px rgba(255,255,255,.98),
+  inset 0 -7px 14px rgba(232,190,218,.22)!important;
+}
+#home .home-card:before{width:220px;height:130px;right:-55px;top:-72px;background:radial-gradient(ellipse,rgba(255,255,255,.9),rgba(255,255,255,0) 68%);filter:blur(2px)}
+#home .home-card:after{width:180px;height:90px;left:12%;bottom:-72px;background:rgba(255,255,255,.58);filter:blur(22px)}
+#home .home-card h2{color:#79516f;text-shadow:0 1px 0 #fff,0 2px 4px rgba(180,128,160,.12)}
+#home .home-heading-icon{
+ border:2px solid #fff!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#fff 5%,#ffe2ed 48%,#f7c5da 100%)!important;
+ box-shadow:0 5px 0 #e8b7cd,0 8px 14px #dba9c533,inset 0 3px 5px #fff!important;
+}
+#home .today-ring,#home .overall-ring,#home .home-pie{
+ border:7px solid #fff!important;
+ box-shadow:0 9px 18px #d7a8c74d,inset 0 4px 8px #fff,inset 0 -4px 8px #c28da533!important;
+}
+#home .today-ring{background:conic-gradient(from -90deg,#ffbfd3 0%,#ff83aa 45%,#ed6f9c 72%,#f7e4ed 72% 100%)!important}
+#home .today-ring>div{background:linear-gradient(145deg,#fff,#fff1f7)!important;border:2px solid #fff;box-shadow:inset 0 4px 10px #efd9e6,0 2px 5px #fff!important}
+#home .today-tasks div{
+ border:2px solid #fff!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#fff 0%,#fff0f6 100%)!important;
+ box-shadow:0 5px 0 #f0d2e1,0 8px 14px #d7abc326,inset 0 3px 5px #fff!important;
+}
+#home .streak-bubble{
+ border:3px solid #fff!important;border-radius:999px!important;
+ background:linear-gradient(155deg,#fff 0%,#ffd8e7 42%,#f59fbd 100%)!important;
+ box-shadow:0 7px 0 #e8b4ca,0 13px 20px #d99dbb44,inset 0 5px 8px #fff,inset 0 -5px 9px #dc86a955!important;
+ text-shadow:0 2px 0 #fff,0 4px 7px #a96d8955;
+}
+#home .set-card .field{
+ border:2px solid #fff!important;border-radius:22px!important;
+ background:linear-gradient(180deg,#fff 0%,#fff0f7 100%)!important;
+ box-shadow:0 5px 0 #ecd4e4,0 8px 13px #d7abc326,inset 0 3px 6px #fff!important;
+}
+#home .set-progress-track{
+ height:23px!important;padding:3px!important;border:2px solid #fff!important;
+ background:linear-gradient(180deg,#e9dced,#fff)!important;
+ box-shadow:inset 0 4px 7px #cdbbd466,0 4px 0 #ead9eb,0 8px 12px #c7a9d322!important;
+}
+#home .set-progress-track>div{
+ background:linear-gradient(180deg,#f5e5ff 0%,#d8b7f4 42%,#b991e7 100%)!important;
+ box-shadow:inset 0 4px 5px #fff,inset 0 -3px 5px #9d72ce55,0 2px 6px #b28bd766!important;
+}
+#home .week-chart{border-radius:24px;background:linear-gradient(180deg,#fff9fdcc,#fff0f7aa)!important;border:1px solid #fff}
+#home .week-bar{
+ border:2px solid #fff!important;
+ background:linear-gradient(100deg,#f4eaff 0%,#d7b8f2 48%,#b990e3 100%)!important;
+ box-shadow:inset 3px 3px 6px #fff,inset -3px -4px 6px #a77cc955,0 6px 0 #d3b8e8,0 9px 12px #ad8bc533!important;
+}
+#home .week-col.today .week-bar{
+ background:linear-gradient(100deg,#ffe3ed 0%,#ffb5cc 48%,#f17ea5 100%)!important;
+ box-shadow:inset 3px 3px 6px #fff,inset -3px -4px 6px #d66c9255,0 6px 0 #e8a9c0,0 9px 12px #d58da833!important;
+}
+#home .home-pie{background:conic-gradient(from -90deg,#ff9fbe 0deg 180deg,#d7b7f1 180deg 280deg,#a9dfc8 280deg 360deg)!important}
+#home .overall-legend div{padding:7px 9px;border-radius:14px;background:linear-gradient(120deg,#fff9fcaa,#fff0f7aa)}
+#home .overall-legend b{color:#78516f;text-shadow:0 1px #fff}
+#home .chart-panda-progress,#home .chart-panda-weekly,#home .chart-panda-distribution,#home .streak-panda{filter:drop-shadow(0 9px 8px rgba(137,94,129,.25)) drop-shadow(0 1px 0 #fff)}
+#home .home-start{
+ border:3px solid #fff!important;border-radius:999px!important;
+ background:linear-gradient(180deg,#ffc8da 0%,#ff9fbe 45%,#ed789f 100%)!important;
+ box-shadow:0 7px 0 #d96e96,0 13px 22px #d98da955,inset 0 5px 8px #fff,inset 0 -5px 9px #c75c8455!important;
+ font-size:22px!important;letter-spacing:.2px;
+}
+#home .home-start:hover{filter:saturate(1.08) brightness(1.04)}
+#home .home-start:active{transform:translateY(5px) scale(.985);box-shadow:0 2px 0 #d96e96,0 6px 12px #d98da944,inset 0 3px 6px #fff!important}
+@media(max-width:700px){
+ #home .home-card{border-radius:28px!important}
+ #home .home-heading-icon{border-radius:14px!important}
+ #home .today-tasks div{border-radius:17px!important}
+ #home .home-start{font-size:19px!important}
+}
+
 </style>
 </head>
 <body>
