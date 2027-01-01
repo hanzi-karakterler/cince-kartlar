@@ -19,17 +19,15 @@ async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxToken
  try{return JSON.parse(content||"{}");}
  catch(firstError){
   console.error("OpenAI JSON parse failed; retrying",payload.choices?.[0]?.finish_reason,content.length);
-  payload=await request(Math.min(Math.max(maxTokens*2,7000),12000));
+  payload=await request(12000);
   content=payload.choices?.[0]?.message?.content||"";
   try{return JSON.parse(content||"{}");}
   catch(secondError){console.error("OpenAI JSON parse failed after retry",payload.choices?.[0]?.finish_reason,content.slice(-500));throw new Error("AI yanıtı iki denemede de tamamlanmış JSON olarak alınamadı. Metni daha küçük parçalara bölerek tekrar deneyin.");}
  }
 }
 async function analyzeAndReview(apiKey:string,chunk:string,knownWords:string[],knownSentences:string[]){
- const first=await askAI(apiKey,system,{text:chunk,knownWords,knownSentences},3500);
- const initial=Array.isArray(first.words)?first.words:[];
- const review=await askAI(apiKey,reviewSystem,{text:chunk,alreadyExtracted:initial.map((x:any)=>x.word),knownWords},2500);
- return {words:[...initial,...(Array.isArray(review.words)?review.words:[])],sentences:Array.isArray(first.sentences)?first.sentences:[]};
+ const first=await askAI(apiKey,system,{text:chunk,knownWords,knownSentences},7000);
+ return {words:Array.isArray(first.words)?first.words:[],sentences:Array.isArray(first.sentences)?first.sentences:[]};
 }
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
