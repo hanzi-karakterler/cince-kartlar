@@ -28,7 +28,7 @@ Deno.serve(async(req)=>{
   if(text.length>12000)return Response.json({error:"Metin en fazla 12.000 karakter olabilir."},{status:400,headers:cors});
   const apiKey=Deno.env.get("OPENAI_API_KEY");if(!apiKey)throw new Error("OPENAI_API_KEY Supabase secret olarak ayarlanmamış.");
   if(mode==="word-list"){
-    const list=text.split(/[\\r\\n]+/).map((w:string)=>w.trim()).filter(Boolean);
+    const list=text.split(/[\r\n]+/).map((w:string)=>w.trim()).filter(Boolean);
     if(!list.length)return Response.json({words:[]},{headers:cors});
     const result=await askAI(apiKey,`Sen Mandarin Çince sözlük asistanısın. Sana satır satır verilmiş Çince kelime ve kalıplarını işle. Her satır için aynı ifadeyi word alanında koru; pinyin alanına doğru ton işaretli Mandarin pinyinini, turkish alanına kısa ve doğru Türkçe anlamını, hsk alanına uygun HSK seviyesini yaz. Yeni kelime ekleme, satırları birleştirme veya atlama. JSON: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"HSK 4"}]}.`,{words:list},5000);
     return Response.json({words:Array.isArray(result.words)?result.words:[]},{headers:cors});
