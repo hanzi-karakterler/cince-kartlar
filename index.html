@@ -1208,9 +1208,9 @@ $('analyzeText').onclick=async()=>{
   const analysisChunks=[];
   const units=raw.split(/(?<=[。！？!?；;\\n])/u).map(s=>s.trim()).filter(Boolean);
   for(const unit of units){
-   for(let i=0;i<unit.length;i+=70)analysisChunks.push(unit.slice(i,i+70));
+   for(let i=0;i<unit.length;i+=200)analysisChunks.push(unit.slice(i,i+200));
   }
-  if(!analysisChunks.length)analysisChunks.push(raw.slice(0,70));
+  if(!analysisChunks.length)analysisChunks.push(raw.slice(0,200));
   const data={words:[],sentences:[]};
   const seenWords=new Set(knownWords.map(w=>String(w).trim()));
   const seenSentences=new Set(knownSentences.map(s=>String(s).trim()));
