@@ -76,13 +76,11 @@ Deno.serve(async(req)=>{
     const variationSeed=Number(variation)||0;
     const normalizeSentence=(s:string)=>s.trim().replace(/[。！？!?；;，,、\\s]/g,"");
     const previous=new Set(referenceSentences.filter((s:string)=>typeof s==="string").map((s:string)=>normalizeSentence(s)));
-    const prompt=`Sen Mandarin Çince öğretmenisin. Yalnızca 1 adet yepyeni, doğal ve öğretici Mandarin cümlesi üret. Öğrencinin öğrendiği kelimelerden en az 2 tanesini doğal biçimde kullan. KESİNLİKLE şu önceki cümleleri tekrar etme veya küçük değişikliklerle yeniden yazma: ${JSON.stringify(referenceSentences)}. Öncekilerden farklı bir dilbilgisi yapısı, iletişim amacı ve konu seç. Aynı başlangıç kalıbını ve kelime sırasını kullanma. Varyasyon kodu: ${variation}. HSK 3-4 düzeyinde kısa-orta uzunlukta cümle kur; gereksiz yeni kelime ekleme. Ton işaretli doğru pinyin ve doğal Türkçe çeviri ver. JSON: {"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
-    let result=await askAI(apiKey,prompt,{learnedWords,referenceSentences,variation:variationSeed},3500,0.85);
-    let fresh=(Array.isArray(result.sentences)?result.sentences:[]).filter((x:any)=>typeof x.chinese_sentence==="string"&&!previous.has(normalizeSentence(x.chinese_sentence)));
-    if(!fresh.length){
-      result=await askAI(apiKey,prompt+" Önceki yanıtın da tekrar olmamasına özellikle dikkat et. Tamamen farklı bir cümle üret.",{learnedWords,referenceSentences,variation:variationSeed+1},3500,0.95);
-      fresh=(Array.isArray(result.sentences)?result.sentences:[]).filter((x:any)=>typeof x.chinese_sentence==="string"&&!previous.has(normalizeSentence(x.chinese_sentence)));
-    }
+    const themes=["günlük alışveriş ve para","arkadaşlarla plan yapmak","seyahat ve ulaşım","ev işleri ve aile","üniversite ve dersler","restoranda yemek siparişi","hava durumu ve hafta sonu","iş ve günlük rutin","sağlık ve spor","beklenmedik küçük bir olay","birine rica etmek","geçmişte yaşanan bir deneyim"];
+    const theme=themes[variationSeed%themes.length];
+    const prompt=`Sen Mandarin Çince öğretmenisin. Tema: ${theme}. Birbirinden farklı 5 adet doğal Mandarin cümlesi üret. Her cümlede öğrencinin öğrendiği kelimelerden en az 2 tanesini doğal biçimde kullan. Önceki cümleleri asla tekrar etme: ${JSON.stringify(referenceSentences)}. Öncekilerden farklı konu, dilbilgisi yapısı, iletişim amacı ve kelime sırası kullan. Aynı başlangıç kalıbını tekrarlama. HSK 3-4 düzeyinde, kısa-orta uzunlukta cümleler kur. Gereksiz yeni kelime ekleme. Her cümle için ton işaretli pinyin ve doğal Türkçe çeviri ver. JSON: {"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
+    const result=await askAI(apiKey,prompt,{learnedWords,referenceSentences,variation:variationSeed,theme},5000,0.95);
+    const fresh=(Array.isArray(result.sentences)?result.sentences:[]).filter((x:any)=>typeof x.chinese_sentence==="string"&&!previous.has(normalizeSentence(x.chinese_sentence)));
     return Response.json({sentences:fresh.slice(0,1)},{headers:cors});
   }
   if(typeof text!=="string"||!text.trim())return Response.json({error:"Çince metin gerekli."},{status:400,headers:cors});
