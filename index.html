@@ -604,6 +604,195 @@ header.hero-header{display:none!important}
 }
 </style>
 
+
+<style id="hanzi-reference-exact-study">
+/* Full-screen Chinese ink-and-paper composition, with real interactive HTML controls. */
+:root{
+ --hanzi-ink:#173d2c;--hanzi-jade:#416b4e;--hanzi-red:#a52e20;
+ --hanzi-gold:#b39152;--hanzi-paper:#f5efdf;--hanzi-muted:#6d715c;
+}
+html,body{min-height:100%;background:#f3ecdc!important}
+body{
+ color:var(--hanzi-ink)!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ background-color:#f3ecdc!important;
+ background-image:url("./assets/chinese-scene.svg")!important;
+ background-repeat:no-repeat!important;background-position:center top!important;
+ background-size:cover!important;background-attachment:fixed!important;
+}
+body:before{display:none!important}
+.shell{
+ width:min(100% - 48px,1230px)!important;max-width:1230px!important;
+ margin:0 auto!important;padding:28px 0 44px!important;position:relative!important;
+}
+.hero-header{display:none!important}
+#appView>nav{
+ position:fixed!important;z-index:50!important;left:50%!important;top:5px!important;
+ transform:translate(-50%,-115%)!important;width:max-content!important;max-width:95vw!important;
+ display:flex!important;flex-wrap:nowrap!important;gap:5px!important;
+ padding:7px 10px 13px!important;margin:0!important;border:1px solid #b99a60!important;
+ border-radius:0 0 17px 17px!important;background:#f5efdfed!important;
+ box-shadow:0 5px 20px #453b2922!important;transition:transform .2s ease!important;
+}
+#appView>nav:hover,#appView>nav:focus-within{transform:translate(-50%,0)!important}
+#appView>nav:after{height:4px!important;bottom:4px!important}
+#appView>nav .tab{
+ flex:0 0 auto!important;white-space:nowrap!important;padding:7px 11px!important;
+ border:1px solid #c4a66d!important;border-radius:20px!important;
+ background:#f8f1df!important;color:#244b35!important;font:700 12px Georgia,serif!important;
+ box-shadow:0 2px 4px #4b3b2117!important;
+}
+#appView>nav .tab.active{background:#386448!important;color:#fff8e9!important;border-color:#d1b475!important}
+#study{padding:0!important}
+#study .stats{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:24px!important;margin:0 12px 18px!important;
+}
+#study .stat{
+ position:relative!important;min-height:106px!important;padding:14px 38px!important;
+ overflow:hidden!important;border:5px double #b4955a!important;border-radius:13px!important;
+ background:rgba(249,244,229,.83)!important;
+ box-shadow:inset 0 0 0 3px #f9f1dc,0 3px 8px #65503414!important;
+}
+#study .stat:before,#study .stat:after{
+ content:"";position:absolute;width:20px;height:20px;pointer-events:none;
+ border:2px solid #b4955a;opacity:.9;
+}
+#study .stat:before{left:5px;top:5px;border-right:0;border-bottom:0}
+#study .stat:after{right:5px;bottom:5px;border-left:0;border-top:0}
+#study .stat small{font:700 18px Georgia,serif!important;color:#173d2c!important}
+#study .stat strong{font:700 43px/1 Georgia,serif!important;color:#17452f!important;margin-top:4px!important}
+#study .progress{
+ position:relative!important;height:16px!important;margin:0 0 27px!important;
+ border:2px solid #b49a62!important;border-radius:30px!important;
+ background:#d9d2b9!important;box-shadow:inset 0 2px 4px #4d4a3420!important;
+ overflow:visible!important;
+}
+#study .progress:after{
+ content:"";position:absolute;left:0;right:0;top:18px;height:18px;pointer-events:none;
+ background:
+ linear-gradient(90deg,transparent 0 16%,#b99a60 16% 16.4%,transparent 16.4% 49%,#b99a60 49% 49.4%,transparent 49.4% 83%,#b99a60 83% 83.4%,transparent 83.4%);
+ clip-path:polygon(0 0,100% 0,100% 25%,83% 25%,83% 70%,79% 70%,79% 25%,53% 25%,53% 100%,47% 100%,47% 25%,21% 25%,21% 70%,17% 70%,17% 25%,0 25%);
+}
+#study .progress span{height:100%!important;background:linear-gradient(90deg,#315d40,#71916d)!important;border-radius:30px!important}
+#study .study-top{
+ margin:29px 12px 10px!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;color:#17452f!important;
+ font:700 24px Georgia,serif!important;
+}
+#study .study-top span:last-child{font-size:21px!important}
+#study .row{margin-left:20px!important;gap:13px!important;align-items:center!important}
+#study .row label{font:700 17px Georgia,serif!important;color:#8c2c20!important}
+#study .row select{
+ width:300px!important;max-width:300px!important;height:40px!important;
+ margin:0 0 9px!important;padding:5px 18px!important;border:1.5px solid #b9a98a!important;
+ border-radius:22px!important;background:#f8f2e5!important;color:#282d24!important;
+ font:16px Georgia,serif!important;box-shadow:inset 0 1px 3px #54432a10!important;
+}
+#study .card{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ width:calc(100% - 42px)!important;min-height:342px!important;margin:13px auto 12px!important;
+ padding:34px 36px 28px!important;border:5px double #4b7754!important;
+ outline:1.5px solid #b99b61!important;outline-offset:-12px!important;
+ border-radius:39px!important;
+ background:
+  linear-gradient(rgba(248,243,228,.72),rgba(248,243,228,.72)),
+  url("./assets/chinese-scene.svg") center 48%/cover no-repeat!important;
+ box-shadow:inset 0 0 0 5px #f4edda,0 7px 14px #463b2929!important;
+}
+#study .card:before{
+ content:"";position:absolute!important;z-index:0!important;top:28px!important;left:50%!important;
+ transform:translateX(-50%)!important;width:265px!important;height:58px!important;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 65'%3E%3Cg fill='none' stroke='%23b79558' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 42C45 42 47 15 77 18c21 2 20 24 2 24-12 0-13-14-3-16 7-2 10 5 5 8M82 42c38 0 48-26 68-26s30 26 68 26M295 42c-40 0-47-27-77-24-21 2-20 24-2 24 12 0 13-14 3-16-7-2-10 5-5 8'/%3E%3Cpath d='M20 51q24-12 48 0m165 0q24-12 48 0' stroke='%237b987e'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+#study .card:after{
+ content:"";position:absolute!important;z-index:0!important;inset:12px!important;
+ border:1px solid #b99a60!important;border-radius:25px!important;pointer-events:none!important;
+ background:
+  linear-gradient(#6b8b6b,#6b8b6b) left 0 top 0/45px 4px no-repeat,
+  linear-gradient(#6b8b6b,#6b8b6b) left 0 top 0/4px 45px no-repeat,
+  linear-gradient(#6b8b6b,#6b8b6b) right 0 top 0/45px 4px no-repeat,
+  linear-gradient(#6b8b6b,#6b8b6b) right 0 top 0/4px 45px no-repeat,
+  linear-gradient(#6b8b6b,#6b8b6b) left 0 bottom 0/45px 4px no-repeat,
+  linear-gradient(#6b8b6b,#6b8b6b) left 0 bottom 0/4px 45px no-repeat,
+  linear-gradient(#6b8b6b,#6b8b6b) right 0 bottom 0/45px 4px no-repeat,
+  linear-gradient(#6b8b6b,#6b8b6b) right 0 bottom 0/4px 45px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 55'%3E%3Cg fill='none' stroke='%23849a7c' stroke-width='3'%3E%3Cpath d='M0 54Q25 5 50 54T100 54T150 54T200 54T250 54T300 54T350 54T400 54'/%3E%3Cpath d='M0 54Q25 23 50 54T100 54T150 54T200 54T250 54T300 54T350 54T400 54'/%3E%3C/g%3E%3C/svg%3E") center bottom 1px/45% 39px no-repeat!important;
+}
+#study .card>*{position:relative!important;z-index:2!important}
+#study .eyebrow{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ margin-top:0!important;padding:7px 27px!important;min-width:230px!important;
+ border:4px double #f2d7a2!important;border-radius:24px!important;
+ background:linear-gradient(#b83e2b,#922719)!important;color:#fff5df!important;
+ font:700 17px Georgia,serif!important;letter-spacing:1.5px!important;
+ box-shadow:0 2px 3px #5b2d1b30!important;
+}
+#study .hanzi{
+ margin:12px 0 4px!important;color:#123d2b!important;
+ font-family:"Noto Serif SC","Songti SC","SimSun",serif!important;
+ font-size:clamp(76px,9vw,118px)!important;font-weight:700!important;
+ line-height:1.1!important;text-shadow:0 1px 0 #fff8e8!important;
+}
+#study .pinyin{font:700 25px Georgia,serif!important;color:#8b3326!important}
+#study .meaning{font:700 23px Georgia,serif!important;color:#234e35!important}
+#study .hint{
+ display:inline-block!important;margin-top:5px!important;padding:8px 24px!important;
+ border-radius:22px!important;background:#e8dfc4!important;color:#31563b!important;
+ font:700 16px Georgia,serif!important;
+}
+#study .actions{gap:15px!important;margin:13px 0 14px!important}
+#study .actions .btn{
+ min-width:190px!important;padding:14px 25px!important;border:4px double #f6e6c4!important;
+ border-radius:30px!important;font:700 21px Georgia,serif!important;
+ box-shadow:0 3px 5px #3c34252b,inset 0 0 0 2px #ffffff28!important;
+}
+#study #prev{background:linear-gradient(#fbf3df,#e9dcc0)!important;color:#202d23!important;border-color:#b99a60!important}
+#study #listen{background:linear-gradient(#54815c,#28573b)!important;color:#fff8e7!important;border-color:#d7c18d!important}
+#study #next{background:linear-gradient(#c33f2b,#94271b)!important;color:#fff8e7!important;border-color:#e4c38d!important}
+#study .answer-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:22px!important;margin:16px 0 9px!important}
+#study .answer-row .btn{
+ min-height:74px!important;padding:13px 24px!important;border:4px double #d0ad6b!important;
+ border-radius:40px!important;font:700 24px Georgia,serif!important;
+ box-shadow:inset 0 0 0 3px #fff8e8,0 3px 6px #51432b20!important;
+}
+#study #markLearning{
+ background:rgba(249,242,224,.91)!important;color:#8e2d20!important;border-color:#b78e50!important;
+}
+#study #markLearned{
+ background:linear-gradient(110deg,#527b58,#2d5b3c)!important;color:#fff8e8!important;border-color:#b99a60!important;
+}
+#study>p.muted{text-align:center!important;color:#665d49!important;font:13px Georgia,serif!important}
+#study .stats,#study .progress,#study .study-top,#study .row,#study .card,#study .actions,#study .answer-row{position:relative}
+#study .stats{margin-top:18px!important}
+#study .stat:nth-child(1):after{background:linear-gradient(135deg,transparent,#9bad91)!important}
+#study .stat:nth-child(2):after{background:linear-gradient(135deg,transparent,#9bad91)!important}
+#study .stat:nth-child(3):after{background:linear-gradient(135deg,transparent,#d58a72)!important}
+@media(max-width:760px){
+ .shell{width:calc(100% - 22px)!important;padding:15px 0 30px!important}
+ #study .stats{gap:7px!important;margin:8px 0 16px!important}
+ #study .stat{min-height:76px!important;padding:10px 8px!important;border-width:3px!important}
+ #study .stat small{font-size:11px!important}
+ #study .stat strong{font-size:27px!important}
+ #study .study-top{font-size:18px!important;margin:25px 4px 9px!important}
+ #study .study-top span:last-child{font-size:15px!important}
+ #study .row{margin-left:4px!important;gap:6px!important}
+ #study .row label{font-size:13px!important}
+ #study .row select{width:190px!important;max-width:190px!important;height:35px!important;font-size:13px!important}
+ #study .card{width:100%!important;min-height:290px!important;padding:25px 15px!important;border-radius:26px!important}
+ #study .eyebrow{font-size:13px!important;min-width:190px!important}
+ #study .hanzi{font-size:76px!important}
+ #study .actions{gap:6px!important}
+ #study .actions .btn{min-width:0!important;flex:1!important;padding:11px 7px!important;font-size:15px!important}
+ #study .answer-row{gap:8px!important}
+ #study .answer-row .btn{min-height:60px!important;padding:8px 6px!important;font-size:16px!important}
+}
+@media(min-width:761px){
+ #study .stats{margin-top:22px!important}
+ #study .card{min-height:342px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="shell">
