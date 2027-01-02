@@ -966,6 +966,21 @@ input,select,textarea,.field{
 .panda-sticker-img{display:grid!important;place-items:center;object-fit:initial!important;background:none!important;border:0!important;border-radius:0!important;font-family:system-ui,sans-serif;font-size:64px;line-height:1;filter:drop-shadow(0 7px 8px #8e6a8940)}
 .streak-card .streak-panda{width:118px;height:82px;font-size:68px}
 .chart-panda-progress,.chart-panda-weekly,.chart-panda-distribution{height:82px;font-size:62px}
+
+/* Keep generated sentence pinyin fully visible on narrow screens */
+#practiceCards{overflow:visible!important;min-height:0!important}
+#practiceCards .deck{
+ height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;display:block!important;
+ padding-bottom:26px!important;
+}
+#practiceCards .deck .muted{
+ display:block!important;width:100%!important;max-width:100%!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+ line-height:1.65!important;margin:8px auto 0!important;padding:2px 6px 6px!important;
+ box-sizing:border-box!important;text-align:center!important;
+}
+
 </style>
 </head>
 <body>
