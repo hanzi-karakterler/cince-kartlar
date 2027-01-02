@@ -277,6 +277,16 @@ nav:after{
 @media(max-width:650px){.card:before{width:78px!important;height:40px!important;top:13px!important;right:14px!important}.hero-header:before{inset:6px}}
 </style>
 
+
+<style id="hanzi-no-emoji">
+/* Replace pictographic emoji with restrained porcelain-style markers */
+.status-mark{display:inline-block;width:9px;height:9px;border-radius:2px;transform:rotate(45deg);margin:0 9px 1px 1px;vertical-align:middle}
+.status-mark.jade{background:#7f9980}.status-mark.clay{background:#b97863}.status-mark.gold{background:#b59a68}
+.home-heading-icon{position:relative!important;font-size:0!important}
+.home-heading-icon:before{content:"";display:block;width:13px;height:13px;border:1.5px solid #829b82;transform:rotate(45deg);border-radius:3px}
+.panda-sticker-img{display:none!important}
+</style>
+
 </head>
 <body>
 <div class="shell">
@@ -334,7 +344,7 @@ nav:after{
 <!-- title -->
 <g text-anchor="middle" font-family="Trebuchet MS, Arial, sans-serif">
  <text x="600" y="166" font-size="88" font-weight="900" fill="#ffffff" stroke="#e8eee5" stroke-width="9" paint-order="stroke">Hanzi</text>
- <text x="797" y="132" font-size="48" fill="#bd9270">✦</text>
+ 
  <!-- Subtitle removed: keep the Hanzi title and panda artwork clean. -->
 </g>
 <!-- tiny sparkles -->
@@ -357,13 +367,13 @@ nav:after{
 <nav><button class="tab active" data-tab="home">⌂ Ana Sayfa</button><button class="tab" data-tab="library">▢ Kartlar</button><button class="tab" data-tab="study">▷ Çalış</button><button class="tab" data-tab="sentences">♡ Cümleler</button><button class="tab" data-tab="stats">▥ İstatistik</button><button class="tab" data-tab="analyzer">Metin analizörü</button><button class="tab" data-tab="grammar">Dilbilgisi</button><button class="tab" data-tab="quiz">Sınav</button><button class="tab" id="logout">Çıkış</button></nav>
 <section class="panel active" id="home">
  <div class="home-grid">
-  <div class="home-card today-card"><h2><span class="home-heading-icon">♡</span>Bugünkü Çalışma</h2><div class="today-content"><div class="today-ring" id="todayRing"><div><strong id="todayDone">0</strong><span id="todayGoal">/ 20 kart</span></div></div><div class="today-tasks"><div>💗 <span id="homeDue">0 kart çalış</span></div><div>🌸 <span id="homeLearnedToday">0 bugün öğrenildi</span></div><div>☁️ <span id="homeTotal">0 kelime koleksiyonda</span></div></div></div></div>
-  <div class="home-card streak-card"><h2><span class="home-heading-icon">✦</span>Çalışma Serisi</h2><div class="streak-bubble"><strong id="streakDays">0</strong> gün ✨</div><div class="panda-sticker-img streak-panda" aria-label="Panda">🐼</div><p>Her gün minicik bir adım!</p></div>
-  <div class="home-card overall-card"><h2><span class="home-heading-icon">▥</span>Genel İlerleme</h2><div class="overall-content"><div class="overall-ring" id="overallRing"><strong id="overallPercent">0%</strong></div><div class="overall-legend"><div>🟢 Öğrenildi <b id="homeLearned">0</b></div><div>🌸 Öğreniliyor <b id="homeLearning">0</b></div><div>📚 Toplam <b id="homeAll">0</b></div></div></div><div class="panda-sticker-img chart-panda-progress" aria-label="Panda">🐼</div></div>
-  <div class="home-card set-card"><h2><span class="home-heading-icon">♧</span>Set İlerlemesi</h2><select id="homeSetSelect" class="field"></select><div class="set-progress-track"><div id="homeSetBar"></div></div><div class="set-progress-caption"><span id="homeSetCount">0 / 0 kart</span><b id="homeSetPercent">0%</b></div></div>
-  <div class="home-card week-card"><h2><span class="home-heading-icon">▦</span>Haftalık Çalışma</h2><div class="week-chart" id="weekChart"></div><div class="panda-sticker-img chart-panda-weekly" aria-label="Panda">🐼</div></div>
-  <div class="home-card distribution-card"><h2><span class="home-heading-icon">◕</span>Öğrenme Dağılımı</h2><div class="distribution-content"><div class="home-pie" id="homePie"><strong id="homePiePercent">0%</strong></div><div class="overall-legend"><div>🌸 Öğrenildi <b id="pieLearned">0</b></div><div>💜 Öğreniliyor <b id="pieLearning">0</b></div><div>🌱 Yeni <b id="pieNew">0</b></div></div></div><div class="panda-sticker-img chart-panda-distribution" aria-label="Panda">🐼</div></div>
- </div><button class="btn primary home-start" id="homeStart">▷ Çalışmaya Başla ✨</button>
+  <div class="home-card today-card"><h2><span class="home-heading-icon" aria-hidden="true"></span>Bugünkü Çalışma</h2><div class="today-content"><div class="today-ring" id="todayRing"><div><strong id="todayDone">0</strong><span id="todayGoal">/ 20 kart</span></div></div><div class="today-tasks"><div><span class="status-mark jade" aria-hidden="true"></span><span id="homeDue">0 kart çalış</span></div><div><span class="status-mark clay" aria-hidden="true"></span><span id="homeLearnedToday">0 bugün öğrenildi</span></div><div><span class="status-mark gold" aria-hidden="true"></span><span id="homeTotal">0 kelime koleksiyonda</span></div></div></div></div>
+  <div class="home-card streak-card"><h2><span class="home-heading-icon" aria-hidden="true"></span>Çalışma Serisi</h2><div class="streak-bubble"><strong id="streakDays">0</strong> gün</div><p>Her gün minicik bir adım!</p></div>
+  <div class="home-card overall-card"><h2><span class="home-heading-icon">▥</span>Genel İlerleme</h2><div class="overall-content"><div class="overall-ring" id="overallRing"><strong id="overallPercent">0%</strong></div><div class="overall-legend"><div><span class="status-mark jade" aria-hidden="true"></span> Öğrenildi <b id="homeLearned">0</b></div><div><span class="status-mark clay" aria-hidden="true"></span> Öğreniliyor <b id="homeLearning">0</b></div><div><span class="status-mark gold" aria-hidden="true"></span> Toplam <b id="homeAll">0</b></div></div></div></div>
+  <div class="home-card set-card"><h2><span class="home-heading-icon" aria-hidden="true"></span>Set İlerlemesi</h2><select id="homeSetSelect" class="field"></select><div class="set-progress-track"><div id="homeSetBar"></div></div><div class="set-progress-caption"><span id="homeSetCount">0 / 0 kart</span><b id="homeSetPercent">0%</b></div></div>
+  <div class="home-card week-card"><h2><span class="home-heading-icon">▦</span>Haftalık Çalışma</h2><div class="week-chart" id="weekChart"></div></div>
+  <div class="home-card distribution-card"><h2><span class="home-heading-icon">◕</span>Öğrenme Dağılımı</h2><div class="distribution-content"><div class="home-pie" id="homePie"><strong id="homePiePercent">0%</strong></div><div class="overall-legend"><div><span class="status-mark jade" aria-hidden="true"></span> Öğrenildi <b id="pieLearned">0</b></div><div><span class="status-mark clay" aria-hidden="true"></span> Öğreniliyor <b id="pieLearning">0</b></div><div><span class="status-mark gold" aria-hidden="true"></span> Yeni <b id="pieNew">0</b></div></div></div></div>
+ </div><button class="btn primary home-start" id="homeStart">▷ Çalışmaya Başla</button>
 </section>
 <section class="panel" id="study">
  <div class="stats"><div class="stat"><small>Toplam kelime</small><strong id="total">0</strong></div><div class="stat"><small>Bugün öğrenilecek</small><strong id="due">0</strong></div><div class="stat"><small>Öğrenilen</small><strong id="learned">0</strong></div></div>
@@ -404,14 +414,14 @@ nav:after{
    <select class="field" id="quizLevel" aria-label="HSK seviyesi"><option>HSK 3</option><option selected>HSK 4</option><option>HSK 5</option><option>HSK 6</option></select>
    <select class="field" id="quizCount" aria-label="Soru sayısı"><option>5</option><option selected>10</option><option>15</option></select>
   </div>
-  <button class="btn primary" id="createQuiz">✦ Yapay zekâyla sınav oluştur</button>
+  <button class="btn primary" id="createQuiz">Yapay zekâyla sınav oluştur</button>
   <p class="tiny" id="quizStatus">Seviyeni ve soru sayısını seç, sınavını yapay zekâ hazırlasın.</p>
  </div>
  <div class="section"><h2>Sınavın</h2><div id="quizPassage" class="quiz-passage hidden"></div><div id="quizResults" class="muted">Henüz sınav oluşturulmadı.</div><button class="btn primary hidden" id="gradeQuiz">Cevapları kontrol et</button><p class="tiny" id="quizScore"></p></div>
 </section>
 <section class="panel" id="stats">
  <div class="stats"><div class="stat"><small>Toplam</small><strong id="sTotal">0</strong></div><div class="stat"><small>Vadesi gelen</small><strong id="sDue">0</strong></div><div class="stat"><small>Öğrenilmiş</small><strong id="sLearned">0</strong></div></div>
- <div class="section chart-section"><h2>🐼 Öğrenme dağılımı</h2><p id="summary" class="muted"></p><div class="learning-chart"><div class="donut" id="learningDonut"><div class="donut-hole"><strong id="learnedPercent">0%</strong><span>öğrenildi</span></div></div><div class="chart-legend" id="knowledgeBreakdown"></div></div><div class="progress"><span id="sBar"></span></div></div><div class="section chart-section"><h2>🎀 HSK seviye ilerlemesi</h2><p class="muted">Kelime sayın seviyelere göre</p><div id="hskProgress" class="hsk-chart tiny">HSK verileri yükleniyor…</div></div>
+ <div class="section chart-section"><h2>Öğrenme dağılımı</h2><p id="summary" class="muted"></p><div class="learning-chart"><div class="donut" id="learningDonut"><div class="donut-hole"><strong id="learnedPercent">0%</strong><span>öğrenildi</span></div></div><div class="chart-legend" id="knowledgeBreakdown"></div></div><div class="progress"><span id="sBar"></span></div></div><div class="section chart-section"><h2>HSK seviye ilerlemesi</h2><p class="muted">Kelime sayın seviyelere göre</p><div id="hskProgress" class="hsk-chart tiny">HSK verileri yükleniyor…</div></div>
  <div class="section"><h2>Hesap</h2><p class="muted" id="accountEmail"></p><button class="btn" id="syncNow">Şimdi eşitle</button><p class="tiny" id="syncStatus"></p></div>
 </section>
 </div>
