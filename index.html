@@ -1246,7 +1246,7 @@ $('analyzeText').onclick=async()=>{
    wrap.append(zh,py,tr,save);sentenceOut.append(wrap);
   });
   saveRecord('text',{id:crypto.randomUUID(),name:'Metin analizi · '+new Date().toLocaleString('tr-TR'),source:raw,html:out.innerHTML,sentencesHtml:sentenceOut.innerHTML,updatedAt:new Date().toISOString()});
- }catch(e){clearInterval(progressTimer);progressLabel.textContent='Analiz tamamlanamadı';progressWrap.classList.remove('hidden');$('analysisStatus').textContent='AI analiz servisine ulaşılamadı: '+(e.message||e)+'.'}
+ }catch(e){clearInterval(progressTimer);progressLabel.textContent='Analiz tamamlanamadı';progressWrap.classList.remove('hidden');let detail=e.message||String(e);try{const response=e.context;if(response&&typeof response.clone==='function'){const body=await response.clone().json();if(body?.error)detail=body.error;else if(body?.message)detail=body.message;}}catch(readError){}$('analysisStatus').textContent='AI analiz servisine ulaşılamadı: '+detail}
  finally{$('analyzeText').disabled=false;$('analysisText').disabled=false;$('analysisFile').disabled=false}
 };
 async function loadData(){
