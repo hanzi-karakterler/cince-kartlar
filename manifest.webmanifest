@@ -1,23 +1,17 @@
 {
   "name": "汉语卡片 - Çince Türkçe Kelime Kartları",
-  "short_name": "汉语卡片",
+  "short_name": "Hanzi",
   "lang": "tr",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fffaf3",
-  "theme_color": "#f8e9e7",
+  "background_color": "#f6f2e7",
+  "theme_color": "#8f2925",
   "icons": [
     {
-      "src": "./icons/hanzi-icon.svg",
+      "src": "./icons/hanzi-icon-v2.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/hanzi-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
