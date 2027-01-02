@@ -1295,7 +1295,8 @@ function renderSentences(){
   actions.append(listen);d.append(zh,py,tr,actions);box.append(d);
  });
 }
-$('saveSentence').onclick=async()=>{
+const saveSentenceButton=$('saveSentence');
+if(saveSentenceButton)saveSentenceButton.onclick=async()=>{
  const chinese_sentence=$('sentenceZh').value.trim(),pinyin=$('sentencePy').value.trim(),turkish=$('sentenceTr').value.trim();
  if(!chinese_sentence||!pinyin||!turkish){$('sentenceStatus').textContent='Üç alanı da doldur.';return}
  try{const {data,error}=await supabase.from('sentence_cards').insert({user_id:user.id,chinese_sentence,pinyin,turkish}).select().single();if(error)throw error;sentenceRows.unshift(data);renderSentences();$('sentenceZh').value=$('sentencePy').value=$('sentenceTr').value='';$('sentenceStatus').textContent='Cümle kartı kaydedildi ve buluta eşitlendi.'}
