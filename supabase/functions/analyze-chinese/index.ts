@@ -41,12 +41,19 @@ async function analyzeAndReview(apiKey:string,chunk:string,knownWords:string[],k
  }
  const combined=[...firstWords,...reviewWords];
  const seen=new Set<string>();
+ // Strict grounding: only accept vocabulary whose exact Hanzi appears in this submitted chunk.
+ // This prevents unrelated words from older decks or model guesses from becoming card candidates.
  const words=combined.filter((item:any)=>{
   const key=typeof item.word==="string"?item.word.trim():"";
-  if(!key||seen.has(key))return false;
+  const hanziCount=(key.match(/[\\u3400-\\u9fff]/gu)||[]).length;
+  if(!key||hanziCount<2||!/[\\u3400-\\u9fff]/u.test(key)||!chunk.includes(key)||seen.has(key))return false;
   seen.add(key);return true;
  });
- return {words,sentences:firstSentences};
+ const sentences=firstSentences.filter((item:any)=>{
+  const sentence=typeof item.chinese_sentence==="string"?item.chinese_sentence.trim():"";
+  return sentence.length>0&&chunk.includes(sentence);
+ });
+ return {words,sentences};
 }
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
