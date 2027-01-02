@@ -1,7 +1,7 @@
 -- Saved files and AI analysis results: cross-device cloud sync
 create table if not exists public.saved_workspace (
   user_id uuid not null references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('files','text','grammar')),
+  kind text not null check (kind in ('files','text','grammar','practice')),
   record_id text not null,
   payload jsonb not null,
   updated_at timestamptz not null default now(),
