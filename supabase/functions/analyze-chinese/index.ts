@@ -45,8 +45,8 @@ async function analyzeAndReview(apiKey:string,chunk:string){
  // This prevents unrelated words from older decks or model guesses from becoming card candidates.
  const words=combined.filter((item:any)=>{
   const key=typeof item.word==="string"?item.word.trim():"";
-  const hanziCount=(key.match(/[\\u3400-\\u9fff]/gu)||[]).length;
-  if(!key||hanziCount<2||!/[\\u3400-\\u9fff]/u.test(key)||!chunk.includes(key)||seen.has(key))return false;
+  const hanziCount=(key.match(/[\u3400-\u9fff]/gu)||[]).length;
+  if(!key||hanziCount<2||!/[\u3400-\u9fff]/u.test(key)||!chunk.includes(key)||seen.has(key))return false;
   seen.add(key);return true;
  });
  const sentences=firstSentences.filter((item:any)=>{
