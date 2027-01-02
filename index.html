@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8e9e7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f1e8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="汉语卡片"><link rel="apple-touch-icon" href="./icons/hanzi-icon.svg"><link rel="icon" type="image/svg+xml" href="./icons/hanzi-icon.svg"><link rel="manifest" href="manifest.webmanifest">
 <title>汉语卡片 · Çince Türkçe</title>
 <style>
@@ -989,6 +989,77 @@ input,select,textarea,.field{
 /* Pinyin in generated sentence practice must stay hidden until the second reveal */
 #practiceCards .deck .practice-pinyin{display:none!important}
 #practiceCards .deck .practice-pinyin.is-revealed{display:block!important}
+
+/* Soft Chinese-inspired theme: warm rice paper, celadon jade and muted cinnabar */
+:root{
+ --ink:#35443d;--muted:#7d8980;--rose:#9aafa0;--rose-dark:#567565;
+ --cream:#fbf8f0;--pink:#f3eee4;--line:#e4e5d9;--sage:#829d89;
+ --lavender:#e9e8dc;--butter:#f2e8ce;--sky:#e6eee9;
+}
+body{
+ color:#35443d;
+ background:
+  radial-gradient(ellipse at 12% 8%,#e4ece4 0,transparent 38%),
+  radial-gradient(ellipse at 88% 22%,#f0e9dc 0,transparent 35%),
+  linear-gradient(145deg,#f8f6ef 0%,#f2f1e8 52%,#edf1eb 100%);
+ background-attachment:fixed;
+}
+.hero-header{
+ background:linear-gradient(120deg,#e3ebe3 0%,#f6f3e9 52%,#e8eee7 100%);
+ border:1px solid #d8e1d7;border-radius:25px;
+ box-shadow:0 8px 24px #526c5b12,inset 0 2px 6px #ffffffc9;
+}
+.hero-title{background:radial-gradient(ellipse,#fbf9f1e8 0%,#fbf9f1a8 58%,transparent 82%);text-shadow:none}
+.hero-title h1{color:#526e5d;text-shadow:0 1px 0 #fff;font-family:'Noto Sans SC','Nunito',sans-serif;font-weight:700;letter-spacing:0}
+.hero-title h1 span{color:#b77c63}
+.hero-subtitle{background:#f8f5eb;border:1px solid #e5dfcd;color:#718477;box-shadow:0 2px 7px #6579660d}
+nav{background:#f8f7f0e8;border:1px solid #e1e4d9;box-shadow:0 5px 16px #536a5810}
+.tab,.btn{
+ color:#52645a;background:#fdfbf5;border:1px solid #e0e4d9;
+ border-radius:13px;box-shadow:0 2px 6px #536a580a;
+}
+.tab.active,.btn.primary{
+ color:#fffdf7;background:#718f7b;border-color:#718f7b;
+ box-shadow:0 4px 10px #627e6c25;
+}
+.btn.good{background:#789987;border-color:#789987;color:#fff}
+.btn.bad{background:#bd806e;border-color:#bd806e;color:#fff}
+.stat,.section,.authbox,.home-card,.deck,.card{
+ background:#fbf9f2;border:1px solid #e2e4d9;
+ border-radius:20px;box-shadow:0 7px 19px #526b5910,inset 0 1px 2px #fff;
+}
+.section h2,.home-card h2,.authbox h2{color:#526e5d}
+.stat strong,.today-ring strong,.overall-ring strong,.donut-hole strong,.donut-hole span{color:#526e5d}
+.card{background:linear-gradient(145deg,#fffdf7,#f4f3e9);border-color:#e4e5d9}
+.card:before{opacity:.32}
+.hanzi{color:#354b40;text-shadow:none}
+.pinyin{color:#9b6c58}.meaning{color:#526e5d}
+.field{background:#fffdf7;border:1px solid #dfe3d8;color:#35443d;box-shadow:none}
+.field:focus{border-color:#91aa98;box-shadow:0 0 0 3px #91aa981f}
+.filebox{background:#f8f7ef;border-color:#b9c8b9}
+.filebox:hover{background:#f0f3eb;border-color:#91aa98}
+.notice{background:#f5f0e3;border-color:#e6dcc3;color:#78674a}
+.success{background:#edf3eb;border-color:#d2dfd0;color:#4e6c55}
+.progress{background:#e6e8df}.progress span{background:#8ba895}
+.today-ring,.overall-ring,.home-pie,.donut{box-shadow:0 5px 14px #667e6c16,inset 0 2px 5px #fff}
+.today-ring>div,.donut-hole{background:#fbf9f2}
+.today-ring strong,.overall-ring strong{color:#526e5d}
+.streak-card,.set-card,.today-card,.overall-card,.week-card,.distribution-card{
+ background:linear-gradient(145deg,#fbf9f2,#edf1e9);
+}
+.streak-bubble{background:#e8eee5;border-color:#d4e0d3;color:#607b67;box-shadow:inset 0 2px 5px #fff,0 4px 10px #617a6412}
+.set-progress-track,.hsk-track{background:#e7e9df;box-shadow:none}
+.set-progress-track div,.hsk-fill{background:#8da995;box-shadow:none}
+.week-chart{background:repeating-linear-gradient(to bottom,transparent 0,transparent 34px,#e6e8df 35px);border-color:#dfe3d8}
+.week-bar{background:#a4b9a7;box-shadow:none}.week-col.today .week-bar{background:#bd8973}
+.home-start{background:linear-gradient(180deg,#829d89,#6e8b76);border:1px solid #6e8b76;color:#fffdf7;text-shadow:none;box-shadow:0 5px 13px #627e6c22}
+.hero-art{filter:saturate(.78) brightness(1.04);opacity:.88}
+.panda-sticker-img,.sleepy-panda-img{filter:drop-shadow(0 5px 5px #647b6720)}
+button:focus-visible,.tab:focus-visible,.field:focus-visible{outline-color:#91aa98}
+@media(hover:hover) and (pointer:fine){
+ .btn:hover,.tab:hover,.home-start:hover{box-shadow:0 6px 13px #627e6c1c;filter:brightness(1.02)}
+ .home-card:hover,.section:hover,.stat:hover,.card:hover,.deck:hover,.authbox:hover{border-color:#cbd8ca;box-shadow:0 10px 22px #526b5918}
+}
 </style>
 </head>
 <body>
