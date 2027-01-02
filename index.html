@@ -1525,56 +1525,56 @@ function renderDecks(){
  });
 }
 $('syncNow').onclick=loadData;
-// Reliable touch + pointer swipe handling for the study card.
+// Native touch gestures: reliable on iOS Safari and Android.
 const studyCard=$('card');
-let swipeStartX=0,swipeStartY=0,swipeActive=false,swipeLocked=false,swipePointerId=null,swipeMoved=false;
+let swipeStartX=0,swipeStartY=0,swipeActive=false,swipeHorizontal=false,swipeMoved=false;
 const resetSwipe=()=>{
- swipeActive=false;swipeLocked=false;swipePointerId=null;
+ swipeActive=false;swipeHorizontal=false;swipeMoved=false;
  studyCard.style.transition='transform .18s ease,opacity .18s ease';
  studyCard.style.transform='';studyCard.style.opacity='';studyCard.style.borderColor='';
 };
-const finishSwipe=(dx)=>{
- if(Math.abs(dx)<65){resetSwipe();return}
+const finishSwipe=dx=>{
+ if(Math.abs(dx)<70){resetSwipe();return}
  suppressCardClick=true;
  studyCard.style.transition='transform .16s ease-out,opacity .16s ease-out';
- studyCard.style.transform='translateX('+(dx>0?'115%':'-115%')+') rotate('+(dx>0?'9':'-9')+'deg)';
+ studyCard.style.transform='translate3d('+(dx>0?'120%':'-120%')+',0,0) rotate('+(dx>0?'8':'-8')+'deg)';
  studyCard.style.opacity='0';
  setTimeout(()=>{
   studyCard.style.transition='none';studyCard.style.transform='';studyCard.style.opacity='';studyCard.style.borderColor='';
   requestAnimationFrame(()=>studyCard.style.transition='transform .2s ease,box-shadow .2s ease');
   setKnowledgeBySwipe(dx>0?'learned':'learning');
- },160);
+ },170);
 };
-studyCard.addEventListener('pointerdown',e=>{
- if(e.pointerType==='mouse'&&e.button!==0)return;
- swipeStartX=e.clientX;swipeStartY=e.clientY;swipeActive=true;swipeLocked=false;swipeMoved=false;swipePointerId=e.pointerId;
+studyCard.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1){resetSwipe();return}
+ const t=e.touches[0];swipeStartX=t.clientX;swipeStartY=t.clientY;
+ swipeActive=true;swipeHorizontal=false;swipeMoved=false;
  studyCard.style.transition='none';
 },{passive:true});
-studyCard.addEventListener('pointermove',e=>{
- if(!swipeActive||e.pointerId!==swipePointerId)return;
- const dx=e.clientX-swipeStartX,dy=e.clientY-swipeStartY;
- if(!swipeLocked){
-  if(Math.abs(dx)<9&&Math.abs(dy)<9)return;
-  if(Math.abs(dy)>Math.abs(dx)*1.15){swipeActive=false;resetSwipe();return}
-  swipeLocked=true;
+studyCard.addEventListener('touchmove',e=>{
+ if(!swipeActive||e.touches.length!==1)return;
+ const t=e.touches[0],dx=t.clientX-swipeStartX,dy=t.clientY-swipeStartY;
+ if(!swipeHorizontal){
+  if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
+  if(Math.abs(dy)>Math.abs(dx)){swipeActive=false;resetSwipe();return}
+  swipeHorizontal=true;
  }
- if(swipeLocked){
+ if(swipeHorizontal){
+  if(e.cancelable)e.preventDefault();
   swipeMoved=true;
-  studyCard.style.transform='translateX('+dx*.65+'px) rotate('+dx*.035+'deg)';
+  studyCard.style.transform='translate3d('+(dx*.65)+'px,0,0) rotate('+(dx*.035)+'deg)';
   studyCard.style.opacity=String(Math.max(.58,1-Math.abs(dx)/430));
   studyCard.style.borderColor=dx>0?'#71c6ad':'#f28b91';
  }
-},{passive:true});
-const endPointerSwipe=e=>{
- if(!swipeActive||e.pointerId!==swipePointerId)return;
- const dx=e.clientX-swipeStartX,dy=e.clientY-swipeStartY;
- const shouldSwipe=swipeLocked&&Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.15;
- swipeActive=false;swipePointerId=null;
+},{passive:false});
+studyCard.addEventListener('touchend',e=>{
+ if(!swipeActive){resetSwipe();return}
+ const t=e.changedTouches[0],dx=t.clientX-swipeStartX,dy=t.clientY-swipeStartY;
+ const shouldSwipe=swipeHorizontal&&Math.abs(dx)>=70&&Math.abs(dx)>Math.abs(dy)*1.15;
+ swipeActive=false;swipeHorizontal=false;
  if(shouldSwipe)finishSwipe(dx);else resetSwipe();
-};
-studyCard.addEventListener('pointerup',endPointerSwipe,{passive:true});
-studyCard.addEventListener('pointercancel',resetSwipe,{passive:true});
-studyCard.addEventListener('lostpointercapture',()=>{if(swipeActive)resetSwipe()},{passive:true});
+},{passive:true});
+studyCard.addEventListener('touchcancel',resetSwipe,{passive:true});
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update();}catch(e){console.warn('Service worker update failed',e)}});
 init();
