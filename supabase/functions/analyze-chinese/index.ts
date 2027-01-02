@@ -7,9 +7,9 @@ function splitIntoBatches(input:string):string[]{
  const units=input.match(/[^。！？!?；;\\n]+[。！？!?；;]?|[^\\n]+/g)?.map(s=>s.trim()).filter(Boolean)??[];
  for(const unit of units){
   let parts=[unit];
-  if(unit.length>120){parts=[];for(let i=0;i<unit.length;i+=120)parts.push(unit.slice(i,i+120));}
+  if(unit.length>180){parts=[];for(let i=0;i<unit.length;i+=180)parts.push(unit.slice(i,i+180));}
   for(const part of parts){
-   if(current&&current.length+part.length+1>120){batches.push(current);current="";}
+   if(current&&current.length+part.length+1>180){batches.push(current);current="";}
    current=current?current+"\\n"+part:part;
   }
  }
@@ -93,8 +93,8 @@ Deno.serve(async(req)=>{
   const sentencesKnown=Array.isArray(knownSentences)?knownSentences.slice(0,1000):[];
   const batches=splitIntoBatches(text);const results:any[]=[];
   // Process a few small batches concurrently to stay within the Edge Function time limit.
-  for(let i=0;i<batches.length;i+=4){
-   const group=batches.slice(i,i+4);
+  for(let i=0;i<batches.length;i+=2){
+   const group=batches.slice(i,i+2);
    const completed=await Promise.all(group.map(chunk=>analyzeAndReview(apiKey,chunk,wordsKnown,sentencesKnown)));
    results.push(...completed);
   }
