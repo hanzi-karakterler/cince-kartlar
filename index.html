@@ -1144,7 +1144,7 @@ $('createSet').onclick=async()=>{
  if([...studySets,...rows.filter(x=>x.deck_name).map(x=>({name:x.deck_name}))].some(x=>x.name.toLowerCase()===name.toLowerCase())){$('setStatus').textContent='Bu isimde bir set zaten var.';return}
  try{const {data,error}=await supabase.from('study_sets').insert({user_id:user.id,name}).select().single();if(error)throw error;studySets.push(data);$('newSetName').value='';$('setStatus').textContent='Set oluşturuldu.';renderDecks()}catch(e){$('setStatus').textContent='Set oluşturulamadı: '+e.message}
 };
-let sentenceRows=[],practiceSentences=[];
+let sentenceRows=[],practiceSentences=[],practiceSentenceHistory=[];
 async function loadSentences(){
  const box=$('sentenceList');
  try{
@@ -1176,11 +1176,12 @@ $('generatePractice').onclick=async()=>{
  const button=$('generatePractice');button.disabled=true;button.textContent='Cümleler hazırlanıyor…';$('practiceStatus').textContent='Öğrendiğin kelimeler ve kayıtlı cümlelerin zorluk düzeyi inceleniyor…';
  try{
   const knownWords=learned.map(x=>({word:x.hanzi,pinyin:x.pinyin,hsk:x.hsk||null}));
-  const referenceSentences=sentenceRows.slice(0,20).map(x=>x.chinese_sentence).filter(Boolean);
-  const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'practice-sentences',knownWords,knownSentences:referenceSentences}});
+  const referenceSentences=[...sentenceRows.slice(0,30).map(x=>x.chinese_sentence).filter(Boolean),...practiceSentenceHistory];
+  const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'practice-sentences',knownWords,knownSentences:referenceSentences,variation:Math.floor(Math.random()*1000000)}});
   if(error)throw error;practiceSentences=Array.isArray(data.sentences)?data.sentences.slice(0,1):[];
-  if(!practiceSentences.length)throw new Error(data.message||'Cümle oluşturulamadı.');
-  renderPracticeSentences();$('practiceStatus').textContent='1 yeni cümle hazır. Önce sesli okumayı dene, sonra karakterleri ve pinyini aç.';
+  if(!practiceSentences.length)throw new Error(data.message||'Yeni ve farklı cümle üretilemedi. Tekrar dene.');
+  practiceSentenceHistory.push(...practiceSentences.map(x=>x.chinese_sentence));
+  renderPracticeSentences();$('practiceStatus').textContent='1 farklı yeni cümle hazır. Önce sesli okumayı dene, sonra karakterleri ve pinyini aç.';
  }catch(err){$('practiceStatus').textContent='Cümleler oluşturulamadı: '+err.message}
  finally{button.disabled=false;button.textContent='Yeni çalışma cümleleri oluştur'}
 };
