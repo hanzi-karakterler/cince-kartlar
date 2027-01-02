@@ -16,3 +16,6 @@ drop policy if exists "Users can update own saved workspace" on public.saved_wor
 create policy "Users can update own saved workspace" on public.saved_workspace for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 drop policy if exists "Users can delete own saved workspace" on public.saved_workspace;
 create policy "Users can delete own saved workspace" on public.saved_workspace for delete to authenticated using (auth.uid() = user_id);
+
+-- Supabase table privileges for authenticated app users
+grant select, insert, update, delete on table public.saved_workspace to authenticated;
