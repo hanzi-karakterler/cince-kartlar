@@ -41,7 +41,7 @@ Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return new Response("Method not allowed",{status:405,headers:cors});
  try{
-  const {text="",knownWords=[],knownSentences=[],mode="vocab",level="HSK 4",count=10}=await req.json();
+  const {text="",knownWords=[],knownSentences=[],mode="vocab",level="HSK 4",count=10,variation=0}=await req.json();
   const apiKey=Deno.env.get("OPENAI_API_KEY");if(!apiKey)throw new Error("OPENAI_API_KEY Supabase secret olarak ayarlanmamış.");
   if(mode==="quiz"){
     const safeLevel=["HSK 3","HSK 4","HSK 5","HSK 6"].includes(level)?level:"HSK 4";
@@ -73,14 +73,14 @@ Deno.serve(async(req)=>{
     const learnedWords=Array.isArray(knownWords)?knownWords.slice(0,250):[];
     const referenceSentences=Array.isArray(knownSentences)?knownSentences.slice(-100):[];
     if(learnedWords.length<3)return Response.json({sentences:[],message:"En az 3 öğrenilmiş kelime gerekli."},{headers:cors});
-    const variation=Number((await req.clone().json()).variation)||0;
+    const variationSeed=Number(variation)||0;
     const normalizeSentence=(s:string)=>s.trim().replace(/[。！？!?；;，,、\\s]/g,"");
     const previous=new Set(referenceSentences.filter((s:string)=>typeof s==="string").map((s:string)=>normalizeSentence(s)));
     const prompt=`Sen Mandarin Çince öğretmenisin. Yalnızca 1 adet yepyeni, doğal ve öğretici Mandarin cümlesi üret. Öğrencinin öğrendiği kelimelerden en az 2 tanesini doğal biçimde kullan. KESİNLİKLE şu önceki cümleleri tekrar etme veya küçük değişikliklerle yeniden yazma: ${JSON.stringify(referenceSentences)}. Öncekilerden farklı bir dilbilgisi yapısı, iletişim amacı ve konu seç. Aynı başlangıç kalıbını ve kelime sırasını kullanma. Varyasyon kodu: ${variation}. HSK 3-4 düzeyinde kısa-orta uzunlukta cümle kur; gereksiz yeni kelime ekleme. Ton işaretli doğru pinyin ve doğal Türkçe çeviri ver. JSON: {"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
-    let result=await askAI(apiKey,prompt,{learnedWords,referenceSentences,variation},3500,0.85);
+    let result=await askAI(apiKey,prompt,{learnedWords,referenceSentences,variation:variationSeed},3500,0.85);
     let fresh=(Array.isArray(result.sentences)?result.sentences:[]).filter((x:any)=>typeof x.chinese_sentence==="string"&&!previous.has(normalizeSentence(x.chinese_sentence)));
     if(!fresh.length){
-      result=await askAI(apiKey,prompt+" Önceki yanıtın da tekrar olmamasına özellikle dikkat et. Tamamen farklı bir cümle üret.",{learnedWords,referenceSentences,variation:variation+1},3500,0.95);
+      result=await askAI(apiKey,prompt+" Önceki yanıtın da tekrar olmamasına özellikle dikkat et. Tamamen farklı bir cümle üret.",{learnedWords,referenceSentences,variation:variationSeed+1},3500,0.95);
       fresh=(Array.isArray(result.sentences)?result.sentences:[]).filter((x:any)=>typeof x.chinese_sentence==="string"&&!previous.has(normalizeSentence(x.chinese_sentence)));
     }
     return Response.json({sentences:fresh.slice(0,1)},{headers:cors});
