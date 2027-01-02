@@ -453,6 +453,120 @@ body:before{opacity:0!important}
 }
 </style>
 
+
+<style id="hanzi-exact-reference-v3">
+/* Rebuild the study screen around the supplied reference composition */
+html,body{min-height:100%;background:#f2ead9!important}
+body{
+ background:#f2ead9 url('./assets/chinese-scene.svg') center top/100% 100vh fixed no-repeat!important;
+ color:#183e2b!important;
+}
+body:before{display:none!important}
+.shell{width:min(100%,1240px)!important;max-width:1240px!important;margin:0 auto!important;padding:68px 28px 45px!important}
+#appView>nav{display:none!important}
+#appView{min-height:100vh}
+#appView>.panel#study{display:block!important}
+#appView>.panel:not(#study){display:none!important}
+#study{padding:0 0 35px!important;background:transparent!important}
+#study .stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px!important;margin:0 0 22px!important}
+#study .stat{
+ min-height:112px!important;position:relative!important;overflow:hidden!important;
+ padding:15px 28px!important;border:4px double #b79a61!important;border-radius:13px!important;
+ background:rgba(249,244,229,.92)!important;box-shadow:inset 0 0 0 5px rgba(184,155,98,.12),0 3px 10px #6b5a3a18!important;
+}
+#study .stat:before{
+ content:"";position:absolute;right:10px;bottom:3px;width:130px;height:67px;opacity:.48;pointer-events:none;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 80'%3E%3Cpath d='M0 75Q28 26 55 65Q78 4 105 60Q130 22 160 75Z' fill='%2392a98d' fill-opacity='.55'/%3E%3Cpath d='M0 75Q28 26 55 65Q78 4 105 60Q130 22 160 75' fill='none' stroke='%23889b7e' stroke-width='2'/%3E%3C/svg%3E");
+}
+#study .stat small{font-family:Georgia,'Noto Serif',serif!important;font-size:17px!important;color:#244b34!important;font-weight:700!important}
+#study .stat strong{font-family:Georgia,'Noto Serif',serif!important;font-size:47px!important;line-height:1.05!important;margin-top:7px!important;color:#17442d!important}
+#study .progress{
+ height:16px!important;margin:0 0 27px!important;border:2px solid #b69a64!important;
+ border-radius:30px!important;background:#dce6d6!important;overflow:visible!important;
+ box-shadow:0 2px 4px #6b5a3a18!important;position:relative!important;
+}
+#study .progress span{height:100%!important;background:#4e7858!important;border-radius:30px!important}
+#study .progress:after{
+ content:"";position:absolute;left:0;right:0;top:18px;height:35px;pointer-events:none;
+ background:center/100% 35px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 35'%3E%3Cg fill='none' stroke='%23b69a64' stroke-width='2.2'%3E%3Cpath d='M0 1h1200M0 5h1200'/%3E%3Cpath d='M190 5v12h45v12h45V5m0 0v12h45v12h45V5M470 5v12h45v12h45V5m0 0v12h45v12h45V5M750 5v12h45v12h45V5m0 0v12h45v12h45V5M1030 5v12h45v12h45V5'/%3E%3C/g%3E%3C/svg%3E");
+}
+#study .study-top{display:flex!important;justify-content:space-between!important;margin:34px 0 15px!important;color:#16452e!important;font:700 23px Georgia,'Noto Serif',serif!important}
+#study .row{display:flex!important;align-items:center!important;gap:20px!important;margin:0 0 9px!important}
+#study .row label{min-width:90px!important;color:#8b3b2e!important;font:700 17px Georgia,serif!important}
+#study .row select{width:300px!important;max-width:300px!important;height:42px!important;margin:0!important;padding:7px 18px!important;border:2px solid #c6b79a!important;border-radius:24px!important;background:rgba(250,247,237,.93)!important;color:#2e3e31!important;font:16px Georgia,serif!important}
+#study .card{
+ isolation:isolate!important;position:relative!important;overflow:hidden!important;
+ width:100%!important;min-height:350px!important;margin:18px 0 14px!important;padding:46px 42px 44px!important;
+ border:6px double #6f9075!important;border-radius:38px!important;outline:2px solid #b69a64!important;outline-offset:-13px!important;
+ background:
+  linear-gradient(90deg,rgba(248,244,230,.12),rgba(248,244,230,.48) 38%,rgba(248,244,230,.22)),
+  url('./assets/chinese-scene.svg') center 51%/cover no-repeat!important;
+ box-shadow:0 9px 19px #5b59421f,inset 0 0 0 7px rgba(185,154,98,.13)!important;
+}
+#study .card:before{
+ content:"";position:absolute!important;inset:12px!important;z-index:0!important;pointer-events:none!important;
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 80'%3E%3Cpath d='M2 49c-4-18 17-27 32-14 4-25 40-31 53-7 18-14 47-4 45 18 22-3 39 11 36 25H20C9 71 3 62 2 49Z' fill='none' stroke='%23b99a61' stroke-width='4'/%3E%3Cpath d='M35 60q15-15 30 0m30-5q15-15 30 0' fill='none' stroke='%23839b7d' stroke-width='3'/%3E%3C/svg%3E") left 92px top 23px/190px 70px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 80'%3E%3Cpath d='M2 49c-4-18 17-27 32-14 4-25 40-31 53-7 18-14 47-4 45 18 22-3 39 11 36 25H20C9 71 3 62 2 49Z' fill='none' stroke='%23b99a61' stroke-width='4'/%3E%3Cpath d='M35 60q15-15 30 0m30-5q15-15 30 0' fill='none' stroke='%23839b7d' stroke-width='3'/%3E%3C/svg%3E") right 92px top 23px/190px 70px no-repeat,
+  linear-gradient(#789477,#789477) left 0 top 0/58px 5px no-repeat,
+  linear-gradient(#789477,#789477) left 0 top 0/5px 58px no-repeat,
+  linear-gradient(#789477,#789477) right 0 top 0/58px 5px no-repeat,
+  linear-gradient(#789477,#789477) right 0 top 0/5px 58px no-repeat,
+  linear-gradient(#789477,#789477) left 0 bottom 0/58px 5px no-repeat,
+  linear-gradient(#789477,#789477) left 0 bottom 0/5px 58px no-repeat,
+  linear-gradient(#789477,#789477) right 0 bottom 0/58px 5px no-repeat,
+  linear-gradient(#789477,#789477) right 0 bottom 0/5px 58px no-repeat;
+}
+#study .card:after{
+ content:"";position:absolute!important;left:22px!important;right:22px!important;bottom:12px!important;height:38px!important;z-index:1!important;pointer-events:none!important;
+ background:center/100% 38px repeat-x url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='38' viewBox='0 0 150 38'%3E%3Cpath d='M0 37Q18 0 36 37T72 37T108 37T144 37' fill='none' stroke='%238ba18a' stroke-width='3'/%3E%3Cpath d='M0 37Q18 13 36 37T72 37T108 37T144 37' fill='none' stroke='%23b69a64' stroke-width='2'/%3E%3C/svg%3E");
+}
+#study .card>*{position:relative!important;z-index:2!important}
+#study .eyebrow{
+ padding:8px 25px!important;border:4px double #e4c17a!important;border-radius:24px!important;
+ background:linear-gradient(#c6533d,#962d22)!important;color:#fff7e9!important;
+ font:700 16px Georgia,serif!important;letter-spacing:1.2px!important;
+ box-shadow:0 2px 4px #713f2a35!important;
+}
+#study .hanzi{font-family:'Noto Serif SC','Songti SC',serif!important;font-size:clamp(76px,10vw,125px)!important;line-height:1.18!important;margin:12px 0 5px!important;color:#123d2a!important;font-weight:700!important}
+#study .pinyin,#study .meaning{font-family:Georgia,serif!important;color:#9b5945!important}
+#study .hint{margin-top:5px!important;padding:7px 23px!important;border-radius:24px!important;background:#e7e1c4!important;color:#24513a!important;font:700 16px Georgia,serif!important}
+#study .actions{display:flex!important;justify-content:center!important;gap:16px!important;margin:15px 0 18px!important}
+#study .actions .btn,#study .answer-row .btn{
+ min-width:205px!important;padding:15px 24px!important;border:4px double #e7cb91!important;
+ border-radius:32px!important;font:700 20px Georgia,serif!important;
+ box-shadow:0 3px 6px #655b3d25!important;
+}
+#study #prev{background:rgba(249,244,229,.96)!important;color:#382f25!important}
+#study #listen{background:linear-gradient(135deg,#769878,#315f42)!important;color:#fffdf1!important}
+#study #next{background:linear-gradient(135deg,#c44d36,#982c20)!important;color:#fff8eb!important}
+#study .answer-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:22px!important;margin:18px 0!important}
+#study .answer-row .btn{width:100%!important;min-width:0!important}
+#study #markLearning{background:rgba(249,244,229,.96)!important;color:#8f3428!important;border-color:#c28e5a!important}
+#study #markLearned{background:linear-gradient(120deg,#759878,#3e6d4c)!important;color:#fffdf2!important;border-color:#e5c88c!important}
+#study>p{color:#6b765f!important;font:14px Georgia,serif!important}
+@media(max-width:760px){
+ body{background-size:auto 100vh!important;background-attachment:scroll!important}
+ .shell{padding:20px 12px 36px!important}
+ #study .stats{gap:7px!important}
+ #study .stat{min-height:77px!important;padding:9px 8px!important;border-width:2px!important}
+ #study .stat small{font-size:10px!important}
+ #study .stat strong{font-size:25px!important}
+ #study .progress:after{height:20px!important}
+ #study .study-top{font-size:18px!important;margin-top:25px!important}
+ #study .row{gap:8px!important}
+ #study .row label{min-width:65px!important;font-size:13px!important}
+ #study .row select{width:min(65vw,260px)!important;font-size:13px!important}
+ #study .card{min-height:310px!important;padding:40px 16px!important;border-radius:25px!important}
+ #study .card:before{background-size:105px 44px,105px 44px,40px 4px,4px 40px,40px 4px,4px 40px,40px 4px,4px 40px!important;background-position:left 36px top 22px,right 36px top 22px,left top,right top,left bottom,right bottom,left bottom,right bottom!important}
+ #study .hanzi{font-size:76px!important}
+ #study .actions{gap:7px!important}
+ #study .actions .btn{min-width:0!important;flex:1!important;padding:12px 7px!important;font-size:14px!important}
+ #study .answer-row{gap:8px!important}
+ #study .answer-row .btn{padding:12px 8px!important;font-size:14px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="shell">
