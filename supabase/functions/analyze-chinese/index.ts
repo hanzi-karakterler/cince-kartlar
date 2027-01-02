@@ -1,16 +1,16 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
-const system = `Mandarin Çince metin analizcisisin. Verilen metin parçasında açıkça bulunan anlamlı Çince kelime ve kalıpları mümkün olduğunca eksiksiz çıkar; kelime sayısına sabit bir üst sınır koyma. Tekrar, parçacık (的、了、吗 vb.) veya anlamsız alt parça ekleme. knownWords içindekileri çıkar. Her kelimede word, ton işaretli pinyin, kısa Türkçe turkish, hsk ve metinden kısa context ver. Metinden en fazla 1 öğretici cümle seç; yoksa sentences boş dizi olsun. Sadece geçerli JSON döndür: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}],"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
+const system = `Mandarin Çince metin analizcisisin. Verilen metin parçasında açıkça bulunan anlamlı Çince kelime ve kalıpları mümkün olduğunca eksiksiz çıkar; her parçada en fazla 8 anlamlı kelime veya kalıp çıkar; en öğretici olanları seç. Tekrar, parçacık (的、了、吗 vb.) veya anlamsız alt parça ekleme. knownWords içindekileri çıkar. Her kelimede word, ton işaretli pinyin, kısa Türkçe turkish, hsk ve metinden kısa context ver. Metinden en fazla 1 öğretici cümle seç; yoksa sentences boş dizi olsun. Sadece geçerli JSON döndür: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}],"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
 const reviewSystem = `İkinci tur Mandarin Çince sözlük denetçisisin. Orijinal metni baştan sona yeniden tara. İlk turda çıkarılmış kelimeler dışında unutulmuş, metinde gerçekten bulunan anlamlı sözcükleri, fiilleri, isimleri, sıfatları, zarfları, anlamlı tek karakterli kelimeleri ve öğretici kalıpları bul. Yalnızca EKSİK olanları döndür. İlk listede veya knownWords içinde olanları tekrar etme. Dilbilgisi parçacıklarını, anlamsız alt parçaları ve metinde bulunmayan kelimeleri ekleme. Her kelime için word, pinyin (ton işaretli), turkish, hsk, context (orijinal tam cümle) alanlarını ver. Cümle üretme. JSON: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}]}.`;
 function splitIntoBatches(input:string):string[]{
  const batches:string[]=[];
  const units=input.split(/(?<=[。！？!?；;\n])/u).map(s=>s.trim()).filter(Boolean);
  for(const unit of units){
-  for(let i=0;i<unit.length;i+=70){
-   batches.push(unit.slice(i,i+70));
+  for(let i=0;i<unit.length;i+=200){
+   batches.push(unit.slice(i,i+200));
   }
  }
- return batches.length?batches:[input.slice(0,70)];
+ return batches.length?batches:[input.slice(0,200)];
 }
 async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxTokens:number,temperature=0.1){
  const response=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Authorization":`Bearer ${apiKey}`,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-4o-mini",temperature,max_tokens:maxTokens,response_format:{type:"json_object"},messages:[{role:"system",content:systemPrompt},{role:"user",content:JSON.stringify(userData)}]})});
