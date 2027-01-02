@@ -463,10 +463,15 @@ body{
 }
 body:before{display:none!important}
 .shell{width:min(100%,1240px)!important;max-width:1240px!important;margin:0 auto!important;padding:68px 28px 45px!important}
-#appView>nav{display:none!important}
 #appView{min-height:100vh}
-#appView>.panel#study{display:block!important}
-#appView>.panel:not(#study){display:none!important}
+#appView>nav{
+ display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important;
+ margin:0 auto 22px!important;padding:7px 10px!important;width:fit-content!important;max-width:100%!important;
+ border:2px solid #b69a64!important;border-radius:16px!important;
+ background:rgba(249,244,229,.88)!important;box-shadow:0 3px 8px #66563b18!important;
+}
+#appView>nav .tab{border:1px solid #c9b27e!important;border-radius:11px!important;background:#f8f2e4!important;color:#31513b!important;font:700 13px Georgia,serif!important;padding:8px 12px!important}
+#appView>nav .tab.active{background:#52795b!important;color:#fff9e9!important;border-color:#d6b978!important}
 #study{padding:0 0 35px!important;background:transparent!important}
 #study .stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px!important;margin:0 0 22px!important}
 #study .stat{
