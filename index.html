@@ -277,7 +277,7 @@ body{
 .home-card h2{display:flex;align-items:center;gap:10px;margin:0 0 19px;color:#76556f;font:700 21px/1.2 'Fredoka','Nunito',sans-serif;letter-spacing:.1px}
 .home-heading-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:14px;color:#dc789a;font:700 22px 'Fredoka';background:linear-gradient(145deg,#fff,#ffdce9);border:1px solid #f5d2e1;box-shadow:inset 0 2px 4px #fff,0 4px 9px #e6b2c733}
 .today-ring,.overall-ring,.home-pie{box-shadow:0 8px 18px rgba(222,163,190,.2),inset 0 3px 8px rgba(255,255,255,.88);border:5px solid rgba(255,255,255,.72)}
-.today-ring{background:conic-gradient(from -90deg,#ff9bb8,#f4779e 72%,#f4dce8 72% 100%)}
+.today-ring{background:conic-gradient(from -90deg,#ff9bb8,#f4779e 72%,#e2e7dd 72% 100%)}
 .today-ring>div{box-shadow:inset 0 2px 8px #f5dce9,0 2px 5px #fff}
 .today-ring strong,.overall-ring strong{font-family:'Fredoka','Nunito',sans-serif}
 .today-tasks{gap:10px;color:#806d82}
@@ -344,7 +344,7 @@ body{
  border:7px solid #fff!important;
  box-shadow:0 9px 18px #d7a8c74d,inset 0 4px 8px #fff,inset 0 -4px 8px #c28da533!important;
 }
-#home .today-ring{background:conic-gradient(from -90deg,#ffbfd3 0%,#ff83aa 45%,#ed6f9c 72%,#f7e4ed 72% 100%)!important}
+#home .today-ring{background:conic-gradient(from -90deg,#8eaa98 0%,#8eaa98 45%,#8eaa98 72%,#e2e7dd 72% 100%)!important}
 #home .today-ring>div{background:linear-gradient(145deg,#fff,#fff1f7)!important;border:2px solid #fff;box-shadow:inset 0 4px 10px #efd9e6,0 2px 5px #fff!important}
 #home .today-tasks div{
  border:2px solid #fff!important;border-radius:22px!important;
@@ -1150,6 +1150,56 @@ nav{background:#f8f7f0!important;border:1px solid #d9e1d6!important;box-shadow:0
 .authbox h2,.section h2,.stat strong{color:#526e5d!important}
 .field,input,textarea,select{background:#fffdf7!important;color:#35483e!important;border-color:#d6dfd4!important;box-shadow:none!important}
 .notice{background:#f3eee0!important;color:#76694f!important;border:1px solid #e4dac3!important}
+
+
+/* Complete porcelain palette — buttons, select, charts and text */
+#home .home-card .today-tasks div,
+#home .today-tasks div,
+#home .home-card .today-tasks div span{
+ background:#e8eee5!important;background-image:none!important;
+ border:1px solid #d3dfd2!important;box-shadow:none!important;color:#526e5d!important;
+}
+#home .today-tasks div{border-radius:14px!important}
+#home .today-tasks div span{border:0!important}
+#home .today-tasks div{color:#526e5d!important}
+#home .today-tasks div::first-letter{color:#718f7b!important}
+#home select#homeSetSelect,#home .set-card select,#home select.field{
+ appearance:auto!important;background:#eef1e8!important;background-image:none!important;
+ color:#526e5d!important;border:1px solid #cbd9cc!important;
+ box-shadow:none!important;text-shadow:none!important
+}
+#home select#homeSetSelect option{background:#f8f7f0!important;color:#35483e!important}
+#home .home-start,#home button.home-start{
+ background:#718f7b!important;background-image:none!important;color:#fffdf7!important;
+ border:1px solid #718f7b!important;box-shadow:none!important;text-shadow:none!important
+}
+#home .home-card .btn,#home .home-card button,
+#home .home-card .today-tasks button{
+ background:#e8eee5!important;background-image:none!important;color:#526e5d!important;
+ border:1px solid #d3dfd2!important;box-shadow:none!important;text-shadow:none!important
+}
+#home .today-ring,#home .overall-ring,#home .home-pie{
+ background:conic-gradient(#8eaa98 0deg,#8eaa98 72%,#e2e7dd 72% 100%)!important;
+ border:5px solid #e0e7dc!important;box-shadow:none!important
+}
+#home .overall-ring{background:conic-gradient(#8eaa98 0deg,#8eaa98 4%,#e2e7dd 4% 100%)!important}
+#home .home-pie{background:conic-gradient(#8eaa98 0deg,#8eaa98 4%,#c9d7c7 4% 45%,#a8bda7 45% 100%)!important}
+#home .today-ring>div,#home .donut-hole{background:#f9f8f1!important;background-image:none!important}
+#home .overall-legend div{background:#f1f3ec!important;color:#526e5d!important;border-radius:12px!important}
+#home .overall-legend div b{color:#526e5d!important}
+#home .overall-legend div span{color:#526e5d!important}
+#home .week-chart{background:#f2f3eb!important;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 34px,#e0e5db 35px)!important;border:1px solid #dce3d8!important}
+#home .week-bar,#home .week-col .week-bar{background:#a5bba6!important;background-image:none!important;box-shadow:none!important}
+#home .week-col.today .week-bar{background:#b98770!important;background-image:none!important}
+#home .set-progress-track{background:#e2e7dd!important;box-shadow:none!important}
+#home .set-progress-track>div{background:#8eaa98!important;background-image:none!important;box-shadow:none!important}
+#home .home-card h2,#home .home-card h2 *{color:#526e5d!important;text-shadow:none!important}
+#home .home-card p,#home .home-card span,#home .home-card small,#home .home-card b,#home .home-card strong{ text-shadow:none!important}
+#home .home-heading-icon{background:#e5ece2!important;color:#6f8c76!important;border:1px solid #d2dfd1!important;box-shadow:none!important}
+#home .home-card .panda-sticker-img{filter:none!important}
+#home .home-card .overall-legend div:first-child::first-letter{color:#8eaa98!important}
+#home .home-card .overall-legend div:nth-child(2)::first-letter{color:#a8bda7!important}
+#home .home-card .overall-legend div:nth-child(3)::first-letter{color:#b98770!important}
 
 </style>
 </head>
