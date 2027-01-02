@@ -1277,7 +1277,8 @@ async function loadData(){
  try{let {data,error}=await supabase.from('flashcards').select('*').order('created_at');if(error)throw error;rows=data||[];await loadSentences();await loadStudySets();if(!rows.length){notify('Hesabın hazır. Örnek kelimeleri içe aktarabilir veya kendin ekleyebilirsin.',true)}else notify('Senkronizasyon tamamlandı.',true);rebuild()}catch(e){notify('Veriler yüklenemedi: '+e.message);alert('Veritabanı hatası: '+e.message)}
 }
 async function upsert(card){let payload={...card,user_id:user.id};let {data,error}=await supabase.from('flashcards').upsert(payload,{onConflict:'id'}).select().single();if(error)throw error;let i=rows.findIndex(x=>x.id===data.id);if(i<0)rows.push(data);else rows[i]=data;return data}
-function dueCards(){let t=Date.now();return rows.filter(c=>!c.due_at||new Date(c.due_at).getTime()<=t)}
+function isLearned(c){return c.knowledge_status==='learned'||(c.state===2&&c.reps>=3)}
+function dueCards(){let t=Date.now();return rows.filter(c=>!isLearned(c)&&(!c.due_at||new Date(c.due_at).getTime()<=t))}
 function buildQueue(cards){let ids=cards.map(c=>c.id);if($('studyOrder')?.value==='shuffle'){for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}return ids}
 function rebuild(){queue=buildQueue(dueCards());queueDeck='all';index=0;face=0;render()}
 function current(){return rows.find(c=>c.id===queue[index])}
@@ -1504,7 +1505,7 @@ function renderDecks(){
   const progress=document.createElement('div');progress.style.cssText='height:7px;background:#eee8f1;border-radius:99px;overflow:hidden;margin:10px 0 5px';
   const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+(cards.length?Math.round(learned/cards.length*100):0)+'%;background:#22a06b;border-radius:99px';progress.append(fill);
   const summary=document.createElement('small');summary.style.cssText='display:block;color:var(--muted);margin:4px 0 10px';summary.textContent=learned+' öğrenildi · '+learning+' öğreniliyor · '+fresh+' yeni';
-  const studySet=(filter)=>{const selected=cards.filter(x=>filter==='all'||(filter==='new'?(x.knowledge_status||'new')==='new':filter==='learning'?x.knowledge_status==='learning':x.knowledge_status==='learned'||(x.state===2&&x.reps>=3)));queue=buildQueue(selected);queueDeck=name;queueFilter=filter;index=0;face=0;document.querySelector('[data-tab=study]').click();$('deckName').textContent=name+(filter==='all'?'':' · '+({new:'Yeni',learning:'Öğreniliyor',learned:'Öğrenildi'}[filter]));render();};
+  const studySet=(filter)=>{const selected=cards.filter(x=>filter==='all'?!isLearned(x):filter==='new'?(x.knowledge_status||'new')==='new':filter==='learning'?x.knowledge_status==='learning':isLearned(x));queue=buildQueue(selected);queueDeck=name;queueFilter=filter;index=0;face=0;document.querySelector('[data-tab=study]').click();$('deckName').textContent=name+(filter==='all'?'':' · '+({new:'Yeni',learning:'Öğreniliyor',learned:'Öğrenildi'}[filter]));render();};
   const study=document.createElement('button');study.className='btn primary';study.textContent='Setin tamamını çalış';study.onclick=()=>studySet('all');actions.append(study);
   [['new','Yeni kelimeler'],['learning','Öğreniliyor'],['learned','Öğrenildi']].forEach(([filter,label])=>{const b=document.createElement('button');b.className='btn';b.textContent=label;b.disabled=filter==='new'?fresh===0:filter==='learning'?learning===0:learned===0;b.onclick=()=>studySet(filter);actions.append(b)});
   const set=studySets.find(x=>x.name===name);
