@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1586 992">
+<defs>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f7f0df"/><stop offset=".55" stop-color="#f4eedf"/><stop offset="1" stop-color="#eee8d8"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#a9bca9" stop-opacity=".68"/><stop offset="1" stop-color="#d9dfcf" stop-opacity=".15"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#c84d32"/><stop offset="1" stop-color="#8f2e22"/></linearGradient>
+ <pattern id="papergrain" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M2 5l4 1m8 8l3-1m-8 8l2-1" stroke="#c8bda4" stroke-opacity=".15" stroke-width="1"/></pattern>
+ <g id="blossom" fill="#c96b58" stroke="#a94f42" stroke-width="1.2"><ellipse cy="-10" rx="5" ry="9"/><ellipse cx="9" cy="-3" rx="5" ry="9" transform="rotate(72 9 -3)"/><ellipse cx="6" cy="8" rx="5" ry="9" transform="rotate(144 6 8)"/><ellipse cx="-6" cy="8" rx="5" ry="9" transform="rotate(216 -6 8)"/><ellipse cx="-9" cy="-3" rx="5" ry="9" transform="rotate(288 -9 -3)"/><circle r="3" fill="#e6c47e" stroke="none"/></g>
+ <g id="cloud" fill="none" stroke="#b89a63" stroke-width="3" stroke-linecap="round"><path d="M0 28c-3-14 13-22 24-13 3-18 30-22 38-5 15-12 35-3 33 13 17-2 26 8 24 17H14C5 40 1 35 0 28Z"/><path d="M22 32q12-12 24 0m22-4q12-12 24 0" stroke="#829a7f" stroke-width="2"/></g>
+ <g id="lattice" fill="none" stroke="#9b7950" stroke-width="5"><path d="M0 0h140v18H18v104H0Z"/><path d="M0 38h100v18H38v66H20V38Z"/><path d="M0 76h62v18H38v28H20V76Z"/></g>
+</defs>
+<rect width="1586" height="992" fill="url(#paper)"/><rect width="1586" height="992" fill="url(#papergrain)"/>
+<!-- side lattice frames -->
+<g opacity=".82"><use href="#lattice" x="0" y="0"/><use href="#lattice" x="1586" y="0" transform="translate(1586 0) scale(-1 1)"/><use href="#lattice" x="0" y="870" transform="translate(0 992) scale(1 -1)"/><use href="#lattice" x="1586" y="870" transform="translate(1586 992) scale(-1 -1)"/></g>
+<!-- left plum branch -->
+<g fill="none" stroke="#6f5940" stroke-width="11" stroke-linecap="round"><path d="M-25 80Q110 35 190 88T420 65Q500 45 590 0"/><path d="M145 64Q150 130 205 185M315 67Q330 8 375 -5"/></g>
+<g><use href="#blossom" x="88" y="57"/><use href="#blossom" x="155" y="76"/><use href="#blossom" x="224" y="92"/><use href="#blossom" x="293" y="70"/><use href="#blossom" x="355" y="46"/><use href="#blossom" x="410" y="23"/><use href="#blossom" x="190" y="155"/><use href="#blossom" x="142" y="119"/></g>
+<!-- bamboo right -->
+<g fill="none" stroke="#728a63" stroke-width="9" stroke-linecap="round"><path d="M1340 -30Q1290 150 1360 290T1375 580T1340 1010"/><path d="M1450 -20Q1400 145 1465 300T1485 610T1450 1000"/><path d="M1540 -20Q1490 160 1550 310T1570 650"/></g>
+<g fill="#91a67e" stroke="#6d855f" stroke-width="2"><path d="M1355 140Q1240 60 1225 105Q1275 180 1355 140Z"/><path d="M1365 240Q1465 130 1480 190Q1435 265 1365 240Z"/><path d="M1455 370Q1335 295 1320 345Q1375 420 1455 370Z"/><path d="M1480 520Q1580 420 1590 475Q1545 545 1480 520Z"/><path d="M1360 710Q1245 630 1230 680Q1280 750 1360 710Z"/><path d="M1480 820Q1570 730 1585 790Q1540 855 1480 820Z"/></g>
+<!-- lantern -->
+<g transform="translate(1475 160)"><path d="M0-135v35" stroke="#8f7149" stroke-width="5"/><path d="M-40-100Q-65-65-52-5Q-43 40 0 52Q43 40 52-5Q65-65 40-100Z" fill="url(#red)" stroke="#d4ae6d" stroke-width="5"/><path d="M-42-85H42M-52 22H52" stroke="#e5c37b" stroke-width="5"/><path d="M0-100V48M-22-91Q-36-20-22 35M22-91Q36-20 22 35" fill="none" stroke="#e9c77c" stroke-width="2"/><path d="M0 52v120m-12-10l12 14 12-14" fill="none" stroke="#b58b4d" stroke-width="4"/></g>
+<!-- misty mountain layers -->
+<g fill="url(#mount)"><path d="M0 390Q90 280 180 350Q270 205 370 315Q480 205 570 340Q650 270 730 370V620H0Z"/><path d="M850 520Q950 400 1050 470Q1170 300 1270 430Q1390 320 1586 450V760H850Z"/><path d="M0 770Q120 670 220 730Q330 610 440 720Q530 665 650 770V992H0Z"/><path d="M980 880Q1100 730 1200 815Q1320 690 1420 795Q1510 735 1586 780V992H980Z"/></g>
+<g fill="none" stroke="#a5b6a2" stroke-opacity=".55" stroke-width="5"><path d="M0 430Q100 315 190 385Q280 240 375 350Q480 245 570 370"/><path d="M880 545Q980 430 1060 495Q1170 345 1270 460Q1400 350 1586 485"/></g>
+<!-- distant pavilion -->
+<g transform="translate(120 410)" stroke="#8b6247" stroke-width="5" fill="none"><path d="M-75 0Q0-90 75 0L0-30Z" fill="#71866e"/><path d="M-60 0V55H60V0M-85 55H85M-35 0V55M35 0V55" /><path d="M-90 58H90" stroke-width="7"/></g>
+<!-- low cloud curls and waves -->
+<use href="#cloud" x="110" y="790" opacity=".8"/><use href="#cloud" x="1300" y="775" opacity=".8"/>
+<g fill="none" stroke="#88a18b" stroke-width="5" opacity=".75"><path d="M180 950Q230 875 280 950T380 950T480 950T580 950T680 950T780 950T880 950T980 950T1080 950T1180 950T1280 950T1380 950"/><path d="M180 970Q230 915 280 970T380 970T480 970T580 970T680 970T780 970T880 970T980 970T1080 970T1180 970T1280 970T1380 970"/></g>
+<!-- restrained gold page frame -->
+<rect x="12" y="12" width="1562" height="968" rx="8" fill="none" stroke="#a98a57" stroke-width="3" opacity=".75"/>
+</svg>
