@@ -1207,9 +1207,19 @@ $('analyzeText').onclick=async()=>{
   // invocation cannot exceed Supabase's compute/time budget.
   const analysisChunks=[];
   const units=raw.split(/(?<=[。！？!?；;\\n])/u).map(s=>s.trim()).filter(Boolean);
+  let currentChunk='';
   for(const unit of units){
-   for(let i=0;i<unit.length;i+=200)analysisChunks.push(unit.slice(i,i+200));
+   for(let i=0;i<unit.length;i+=200){
+    const piece=unit.slice(i,i+200);
+    if(currentChunk && currentChunk.length+piece.length>200){
+     analysisChunks.push(currentChunk);
+     currentChunk='';
+    }
+    currentChunk+=piece;
+   }
+   if(currentChunk && currentChunk.length<200)currentChunk+=' ';
   }
+  if(currentChunk.trim())analysisChunks.push(currentChunk.trim());
   if(!analysisChunks.length)analysisChunks.push(raw.slice(0,200));
   const data={words:[],sentences:[]};
   const seenWords=new Set(knownWords.map(w=>String(w).trim()));
