@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
-const system = `Mandarin Çince metin analizcisisin. Verilen metin parçasında açıkça bulunan anlamlı Çince kelime ve kalıpları mümkün olduğunca eksiksiz çıkar; her parçada en fazla 5 anlamlı kelime veya kalıp çıkar; en öğretici olanları seç. Tekrar, parçacık (的、了、吗 vb.) veya anlamsız alt parça ekleme. knownWords içindekileri çıkar. Her kelimede word, ton işaretli pinyin, kısa Türkçe turkish, hsk ve metinden kısa context ver. Metinden en fazla 1 öğretici cümle seç; yoksa sentences boş dizi olsun. Sadece geçerli JSON döndür: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}],"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
+const system = `Mandarin Çince metin analizcisisin. Verilen metin parçasında açıkça bulunan anlamlı Çince kelime ve kalıpları mümkün olduğunca eksiksiz çıkar; her parçada en fazla 8 anlamlı kelime veya kalıp çıkar; metindeki önemli ve öğretici ifadeleri atlama. Tekrar, parçacık (的、了、吗 vb.) veya anlamsız alt parça ekleme. knownWords içindekileri çıkar. Her kelimede word, ton işaretli pinyin, kısa Türkçe turkish, hsk ve metinden kısa context ver. Metinden en fazla 1 öğretici cümle seç; yoksa sentences boş dizi olsun. Sadece geçerli JSON döndür: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}],"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
 const reviewSystem = `İkinci tur Mandarin Çince sözlük denetçisisin. Orijinal metni baştan sona yeniden tara. İlk turda çıkarılmış kelimeler dışında unutulmuş, metinde gerçekten bulunan anlamlı sözcükleri, fiilleri, isimleri, sıfatları, zarfları, anlamlı tek karakterli kelimeleri ve öğretici kalıpları bul. Yalnızca EKSİK olanları döndür. İlk listede veya knownWords içinde olanları tekrar etme. Dilbilgisi parçacıklarını, anlamsız alt parçaları ve metinde bulunmayan kelimeleri ekleme. Her kelime için word, pinyin (ton işaretli), turkish, hsk, context (orijinal tam cümle) alanlarını ver. Cümle üretme. JSON: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}]}.`;
 function splitIntoBatches(input:string):string[]{
  const batches:string[]=[];
@@ -21,8 +21,25 @@ async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxToken
  catch(error){console.error("OpenAI JSON parse failed",payload.choices?.[0]?.finish_reason,content.length);throw new Error("Bir metin parçasının analizi tamamlanamadı. Daha küçük parçalarla yeniden deneyin.");}
 }
 async function analyzeAndReview(apiKey:string,chunk:string,knownWords:string[],knownSentences:string[]){
+ // First pass extracts the main vocabulary and one useful sentence.
  const first=await askAI(apiKey,system,{text:chunk,knownWords,knownSentences},3000);
- return {words:Array.isArray(first.words)?first.words:[],sentences:Array.isArray(first.sentences)?first.sentences:[]};
+ const firstWords=Array.isArray(first.words)?first.words:[];
+ const firstSentences=Array.isArray(first.sentences)?first.sentences:[];
+ // Second pass independently checks the same source chunk for meaningful omissions.
+ const review=await askAI(
+  apiKey,
+  reviewSystem,
+  {text:chunk,firstPassWords:firstWords,knownWords},
+  2200
+ );
+ const combined=[...firstWords,...(Array.isArray(review.words)?review.words:[])];
+ const seen=new Set<string>();
+ const words=combined.filter((item:any)=>{
+  const key=typeof item.word==="string"?item.word.trim():"";
+  if(!key||seen.has(key))return false;
+  seen.add(key);return true;
+ });
+ return {words,sentences:firstSentences};
 }
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
