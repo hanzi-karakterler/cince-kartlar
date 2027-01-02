@@ -1536,14 +1536,15 @@ const resetSwipe=()=>{
 const finishSwipe=dx=>{
  if(Math.abs(dx)<70){resetSwipe();return}
  suppressCardClick=true;
- studyCard.style.transition='transform .16s ease-out,opacity .16s ease-out';
- studyCard.style.transform='translate3d('+(dx>0?'120%':'-120%')+',0,0) rotate('+(dx>0?'8':'-8')+'deg)';
+ studyCard.style.transition='transform .32s cubic-bezier(.22,.75,.25,1),opacity .32s ease';
+ const distance=Math.max(window.innerWidth*1.25,studyCard.getBoundingClientRect().width*2.2);
+ studyCard.style.transform='translate3d('+(dx>0?distance:-distance)+'px,0,0) rotate('+(dx>0?'18':'-18')+'deg) scale(.92)';
  studyCard.style.opacity='0';
  setTimeout(()=>{
   studyCard.style.transition='none';studyCard.style.transform='';studyCard.style.opacity='';studyCard.style.borderColor='';
   requestAnimationFrame(()=>studyCard.style.transition='transform .2s ease,box-shadow .2s ease');
   setKnowledgeBySwipe(dx>0?'learned':'learning');
- },170);
+ },330);
 };
 studyCard.addEventListener('touchstart',e=>{
  if(e.touches.length!==1){resetSwipe();return}
