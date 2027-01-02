@@ -1203,8 +1203,32 @@ $('analyzeText').onclick=async()=>{
  try{
   const knownWords=rows.map(x=>x.hanzi).filter(Boolean);
   const knownSentences=sentenceRows.map(x=>x.chinese_sentence).filter(Boolean);
-  const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{text:raw,knownWords,knownSentences}});
-  if(error)throw error;
+  // Send small independent requests from the browser so one long Edge Function
+  // invocation cannot exceed Supabase's compute/time budget.
+  const analysisChunks=[];
+  const units=raw.split(/(?<=[。！？!?；;\\n])/u).map(s=>s.trim()).filter(Boolean);
+  for(const unit of units){
+   for(let i=0;i<unit.length;i+=70)analysisChunks.push(unit.slice(i,i+70));
+  }
+  if(!analysisChunks.length)analysisChunks.push(raw.slice(0,70));
+  const data={words:[],sentences:[]};
+  const seenWords=new Set(knownWords.map(w=>String(w).trim()));
+  const seenSentences=new Set(knownSentences.map(s=>String(s).trim()));
+  for(let i=0;i<analysisChunks.length;i++){
+   const {data:part,error}=await supabase.functions.invoke('analyze-chinese',{body:{text:analysisChunks[i],knownWords,knownSentences}});
+   if(error)throw error;
+   for(const item of (Array.isArray(part?.words)?part.words:[])){
+    const key=typeof item.word==='string'?item.word.trim():'';
+    if(key&&!seenWords.has(key)){seenWords.add(key);data.words.push({...item,word:key});}
+   }
+   for(const item of (Array.isArray(part?.sentences)?part.sentences:[])){
+    const key=typeof item.chinese_sentence==='string'?item.chinese_sentence.trim():'';
+    if(key&&!seenSentences.has(key)){seenSentences.add(key);data.sentences.push({...item,chinese_sentence:key});}
+   }
+   progress=Math.min(95,Math.round(((i+1)/analysisChunks.length)*95));
+   progressBar.style.width=progress+'%';progressValue.textContent=progress+'%';
+   progressLabel.textContent='Parça '+(i+1)+' / '+analysisChunks.length+' analiz ediliyor…';
+  }
   clearInterval(progressTimer);progress=100;progressBar.style.width='100%';progressValue.textContent='100%';progressLabel.textContent='Analiz tamamlandı.';
   const knownSet=new Set(knownWords.map(x=>x.trim()));
   const candidates=(data?.words||[]).filter(x=>x.word&&!knownSet.has(x.word.trim()));
