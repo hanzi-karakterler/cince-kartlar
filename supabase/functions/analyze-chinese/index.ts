@@ -22,7 +22,7 @@ async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxToken
 }
 async function analyzeAndReview(apiKey:string,chunk:string){
  // First pass extracts the main vocabulary and one useful sentence.
- const first=await askAI(apiKey,system,{text:chunk},3000);
+ const first=await askAI(apiKey,system,{text:chunk},6000);
  const firstWords=Array.isArray(first.words)?first.words:[];
  const firstSentences=Array.isArray(first.sentences)?first.sentences:[];
  // Second pass independently checks the same source chunk for meaningful omissions.
@@ -33,7 +33,7 @@ async function analyzeAndReview(apiKey:string,chunk:string){
    apiKey,
    reviewSystem,
    {text:chunk,firstPassWords:firstWords},
-   2200
+   4000
   );
   reviewWords=Array.isArray(review.words)?review.words:[];
  }catch(error){
