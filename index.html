@@ -1020,7 +1020,7 @@ header.hero-header{
  <div class="section" id="listeningPractice">
   <h2>Öğrendiğim kelimelerle cümle çalışması</h2>
   <p class="muted">Öğrendiğin kelimelerden, daha önce çalıştığın metinlerin zorluk düzeyine yakın yeni cümleler oluştur. Önce bulanık cümleyi sesli okumaya çalış; dokununca Çince karakterler, tekrar dokununca pinyin açılır.</p>
-  <button class="btn primary" id="generatePractice">Yeni çalışma cümleleri oluştur</button><div class="row" style="align-items:center;margin-bottom:12px"><label class="muted" for="sentenceSpeechRate" style="align-self:center;flex:0 0 auto">Ses hızı</label><select class="field" id="sentenceSpeechRate" style="margin:0;max-width:220px"><option value="0.5">0,50× · Çok yavaş</option><option value="0.75">0,75× · Yavaş</option><option value="0.9" selected>0,90× · Normal</option><option value="1">1,00× · Standart</option></select></div><p class="tiny" id="practiceStatus"></p><div id="practiceCards"></div>
+  <button class="btn primary" id="generatePractice">Yeni çalışma cümleleri oluştur</button><div class="row" style="align-items:center;margin-bottom:12px"><label class="muted" for="sentenceSpeechRate" style="align-self:center;flex:0 0 auto">Ses hızı</label><select class="field" id="sentenceSpeechRate" style="margin:0;max-width:220px"><option value="0.5">0,50× · Çok yavaş</option><option value="0.75">0,75× · Yavaş</option><option value="0.9" selected>0,90× · Normal</option><option value="1">1,00× · Standart</option></select></div><p class="tiny" id="practiceStatus"></p><div id="practiceCards"></div><details class="section saved-accordion"><summary><b>Kaydettiğim çalışma cümleleri</b> <span class="tiny">· tekrar çalış</span></summary><div id="savedPracticeSentences" class="muted">Henüz kayıtlı çalışma cümlen yok.</div></details>
  </div>
  <div class="section"><h2>Cümle kartlarım</h2><div id="sentenceList" class="muted">Cümleler yükleniyor…</div></div>
 </section>
@@ -1102,7 +1102,9 @@ $('createSet').onclick=async()=>{
  if([...studySets,...rows.filter(x=>x.deck_name).map(x=>({name:x.deck_name}))].some(x=>x.name.toLowerCase()===name.toLowerCase())){$('setStatus').textContent='Bu isimde bir set zaten var.';return}
  try{const {data,error}=await supabase.from('study_sets').insert({user_id:user.id,name}).select().single();if(error)throw error;studySets.push(data);$('newSetName').value='';$('setStatus').textContent='Set oluşturuldu.';renderDecks()}catch(e){$('setStatus').textContent='Set oluşturulamadı: '+e.message}
 };
-let sentenceRows=[],practiceSentences=[],practiceSentenceHistory=[];
+let sentenceRows=[],practiceSentences=[];
+let practiceSentenceHistory=(()=>{try{return JSON.parse(localStorage.getItem('hanziPracticeHistory')||'[]')}catch{return []}})();
+let savedPracticeSentences=(()=>{try{return JSON.parse(localStorage.getItem('hanziSavedPracticeSentences')||'[]')}catch{return []}})();
 async function loadSentences(){
  const box=$('sentenceList');
  try{
@@ -1110,23 +1112,26 @@ async function loadSentences(){
   if(error)throw error;sentenceRows=data||[];renderSentences();
  }catch(e){box.textContent='Cümle tablosu henüz hazır değil. Supabase SQL dosyasını çalıştırdıktan sonra sayfayı yenile. ('+e.message+')'}
 }
+function buildPracticeSentenceCard(item,i){
+ const card=document.createElement('div');card.className='deck';card.style.display='block';card.style.marginTop='12px';
+ const title=document.createElement('div');title.className='muted';title.textContent='Cümle '+(i+1);
+ const zh=document.createElement('div');zh.textContent=item.chinese_sentence;zh.style.fontSize='23px';zh.style.fontWeight='800';zh.style.textAlign='center';zh.style.padding='18px 8px';zh.style.filter='blur(7px)';zh.style.userSelect='none';zh.style.cursor='pointer';zh.title='Karakterleri açmak için dokun';zh.tabIndex=0;zh.setAttribute('role','button');
+ const py=document.createElement('div');py.className='muted practice-pinyin';py.textContent=item.pinyin||'';py.style.textAlign='center';py.hidden=true;
+ const tr=document.createElement('div');tr.textContent=item.turkish||'';tr.style.textAlign='center';tr.style.marginTop='8px';tr.hidden=true;
+ const status=document.createElement('p');status.className='tiny';status.style.textAlign='center';status.textContent='Bulanık metni sesli okumaya çalış. Dokununca karakterler açılır.';
+ let stage=0;const reveal=()=>{stage=(stage+1)%3;if(stage===0){zh.style.filter='blur(7px)';py.classList.remove('is-revealed');py.hidden=true;tr.hidden=true;status.textContent='Tekrar sesli okumayı dene.';}else if(stage===1){zh.style.filter='none';py.classList.remove('is-revealed');py.hidden=true;tr.hidden=true;status.textContent='Karakterleri incele. Pinyini görmek için tekrar dokun.';}else{zh.style.filter='none';py.hidden=false;py.classList.add('is-revealed');tr.hidden=false;status.textContent='Pinyin ve Türkçe anlam açıldı.';}};
+ zh.onclick=reveal;zh.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal()}};
+ const actions=document.createElement('div');actions.className='row';const listen=document.createElement('button');listen.className='btn';listen.textContent='Dinle';listen.onclick=()=>speakChinese(item.chinese_sentence,sentenceSpeechRate);const revealBtn=document.createElement('button');revealBtn.className='btn';revealBtn.textContent='Göster';revealBtn.onclick=reveal;actions.append(listen,revealBtn);card.append(title,zh,py,tr,status,actions);return card;
+}
 function renderPracticeSentences(){
  const box=$('practiceCards');box.innerHTML='';
- practiceSentences.forEach((item,i)=>{
-  const card=document.createElement('div');card.className='deck';card.style.display='block';card.style.marginTop='12px';
-  const title=document.createElement('div');title.className='muted';title.textContent='Cümle '+(i+1);
-  const zh=document.createElement('div');zh.textContent=item.chinese_sentence;zh.style.fontSize='23px';zh.style.fontWeight='800';zh.style.textAlign='center';zh.style.padding='18px 8px';zh.style.filter='blur(7px)';zh.style.userSelect='none';zh.style.cursor='pointer';zh.title='Karakterleri açmak için dokun';zh.tabIndex=0;zh.setAttribute('role','button');
-  const py=document.createElement('div');py.className='muted practice-pinyin';py.textContent=item.pinyin||'';py.style.textAlign='center';py.hidden=true;
-  const tr=document.createElement('div');tr.textContent=item.turkish||'';tr.style.textAlign='center';tr.style.marginTop='8px';tr.hidden=true;
-  const status=document.createElement('p');status.className='tiny';status.style.textAlign='center';status.textContent='Bulanık metni sesli okumaya çalış. Dokununca karakterler açılır.';
-  let stage=0;
-  const reveal=()=>{stage=(stage+1)%3;if(stage===0){zh.style.filter='blur(7px)';py.classList.remove('is-revealed');py.hidden=true;tr.hidden=true;status.textContent='Tekrar sesli okumayı dene.';}else if(stage===1){zh.style.filter='none';py.classList.remove('is-revealed');py.hidden=true;tr.hidden=true;status.textContent='Karakterleri incele. Pinyini görmek için tekrar dokun.';}else{zh.style.filter='none';py.hidden=false;py.classList.add('is-revealed');tr.hidden=false;status.textContent='Pinyin ve Türkçe anlam açıldı.';}};
-  zh.onclick=reveal;zh.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal()}};
-  const actions=document.createElement('div');actions.className='row';
-  const listen=document.createElement('button');listen.className='btn';listen.textContent='◖ Dinle';listen.onclick=()=>speakChinese(item.chinese_sentence,sentenceSpeechRate);
-  const revealBtn=document.createElement('button');revealBtn.className='btn';revealBtn.textContent='Göster';revealBtn.onclick=reveal;
-  actions.append(listen,revealBtn);card.append(title,zh,py,tr,status,actions);box.append(card);
- });
+ practiceSentences.forEach((item,i)=>box.append(buildPracticeSentenceCard(item,i)));
+ renderSavedPracticeSentences();
+}
+function renderSavedPracticeSentences(){
+ const box=$('savedPracticeSentences');if(!box)return;box.innerHTML='';
+ if(!savedPracticeSentences.length){box.textContent='Henüz kayıtlı çalışma cümlen yok.';return}
+ savedPracticeSentences.forEach((item,i)=>{const card=buildPracticeSentenceCard(item,i);const remove=document.createElement('button');remove.className='btn';remove.textContent='Kayıtlılardan sil';remove.onclick=()=>{savedPracticeSentences=savedPracticeSentences.filter(x=>x.chinese_sentence!==item.chinese_sentence);localStorage.setItem('hanziSavedPracticeSentences',JSON.stringify(savedPracticeSentences));renderSavedPracticeSentences()};card.append(remove);box.append(card)});
 }
 $('generatePractice').onclick=async()=>{
  const learned=rows.filter(x=>x.knowledge_status==='learned'||x.knowledge_status==='learning'||(x.state===2&&x.reps>0));
@@ -1134,11 +1139,14 @@ $('generatePractice').onclick=async()=>{
  const button=$('generatePractice');button.disabled=true;button.textContent='Cümleler hazırlanıyor…';$('practiceStatus').textContent='Öğrendiğin kelimeler ve kayıtlı cümlelerin zorluk düzeyi inceleniyor…';
  try{
   const knownWords=learned.map(x=>({word:x.hanzi,pinyin:x.pinyin,hsk:x.hsk||null}));
-  const referenceSentences=[...sentenceRows.slice(0,30).map(x=>x.chinese_sentence).filter(Boolean),...practiceSentenceHistory];
+  const referenceSentences=[...new Set([...sentenceRows.map(x=>x.chinese_sentence).filter(Boolean),...practiceSentenceHistory])];
   const {data,error}=await supabase.functions.invoke('analyze-chinese',{body:{mode:'practice-sentences',knownWords,knownSentences:referenceSentences,variation:Math.floor(Math.random()*1000000)}});
   if(error)throw error;practiceSentences=Array.isArray(data.sentences)?data.sentences.slice(0,1):[];
-  if(!practiceSentences.length)throw new Error(data.message||'Yeni ve farklı cümle üretilemedi. Tekrar dene.');
-  practiceSentenceHistory.push(...practiceSentences.map(x=>x.chinese_sentence));localStorage.setItem('hanziPracticeHistory',JSON.stringify(practiceSentenceHistory.slice(-100)));
+  const used=new Set([...sentenceRows.map(x=>x.chinese_sentence),...practiceSentenceHistory].map(x=>(x||'').replace(/[\\s，。！？、,.!?]/g,'')));
+  practiceSentences=practiceSentences.filter(x=>x.chinese_sentence&&!used.has(x.chinese_sentence.replace(/[\\s，。！？、,.!?]/g,'')));
+  if(!practiceSentences.length)throw new Error('Yeni cümle üretilemedi veya önerilen cümle daha önce gösterilmiş. Tekrar dene.');
+  practiceSentenceHistory.push(...practiceSentences.map(x=>x.chinese_sentence));practiceSentenceHistory=[...new Set(practiceSentenceHistory)].slice(-2000);localStorage.setItem('hanziPracticeHistory',JSON.stringify(practiceSentenceHistory));
+  savedPracticeSentences=[...savedPracticeSentences.filter(x=>x.chinese_sentence!==practiceSentences[0].chinese_sentence),{...practiceSentences[0],created_at:new Date().toISOString()},].slice(-500);localStorage.setItem('hanziSavedPracticeSentences',JSON.stringify(savedPracticeSentences));
   renderPracticeSentences();$('practiceStatus').textContent='1 farklı yeni cümle hazır. Önce sesli okumayı dene, sonra karakterleri ve pinyini aç.';
  }catch(err){$('practiceStatus').textContent='Cümleler oluşturulamadı: '+err.message}
  finally{button.disabled=false;button.textContent='Yeni çalışma cümleleri oluştur'}
@@ -1239,7 +1247,7 @@ $('analyzeText').onclick=async()=>{
  finally{$('analyzeText').disabled=false;$('analysisText').disabled=false;$('analysisFile').disabled=false}
 };
 async function loadData(){
- showApp();$('connection').textContent='Bulut bağlı';notify('Buluttan veriler alınıyor…');
+ showApp();renderSavedPracticeSentences();$('connection').textContent='Bulut bağlı';notify('Buluttan veriler alınıyor…');
  try{let {data,error}=await supabase.from('flashcards').select('*').order('created_at');if(error)throw error;rows=data||[];await loadSentences();await loadStudySets();if(!rows.length){notify('Hesabın hazır. Örnek kelimeleri içe aktarabilir veya kendin ekleyebilirsin.',true)}else notify('Senkronizasyon tamamlandı.',true);rebuild()}catch(e){notify('Veriler yüklenemedi: '+e.message);alert('Veritabanı hatası: '+e.message)}
 }
 async function upsert(card){let payload={...card,user_id:user.id};let {data,error}=await supabase.from('flashcards').upsert(payload,{onConflict:'id'}).select().single();if(error)throw error;let i=rows.findIndex(x=>x.id===data.id);if(i<0)rows.push(data);else rows[i]=data;return data}
