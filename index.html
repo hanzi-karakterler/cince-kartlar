@@ -961,6 +961,11 @@ input,select,textarea,.field{
 .quiz-feedback{padding:11px 13px;border-radius:15px;background:#2c144f;color:#fff!important;font-weight:800}
 #quiz .section h2{color:#fff!important}
 
+
+/* Emoji panda fallback: keep dashboard artwork visible when image assets are unavailable */
+.panda-sticker-img{display:grid!important;place-items:center;object-fit:initial!important;background:none!important;border:0!important;border-radius:0!important;font-family:system-ui,sans-serif;font-size:64px;line-height:1;filter:drop-shadow(0 7px 8px #8e6a8940)}
+.streak-card .streak-panda{width:118px;height:82px;font-size:68px}
+.chart-panda-progress,.chart-panda-weekly,.chart-panda-distribution{height:82px;font-size:62px}
 </style>
 </head>
 <body>
@@ -1044,11 +1049,11 @@ input,select,textarea,.field{
 <section class="panel active" id="home">
  <div class="home-grid">
   <div class="home-card today-card"><h2><span class="home-heading-icon">♡</span>Bugünkü Çalışma</h2><div class="today-content"><div class="today-ring" id="todayRing"><div><strong id="todayDone">0</strong><span id="todayGoal">/ 20 kart</span></div></div><div class="today-tasks"><div>💗 <span id="homeDue">0 kart çalış</span></div><div>🌸 <span id="homeLearnedToday">0 bugün öğrenildi</span></div><div>☁️ <span id="homeTotal">0 kelime koleksiyonda</span></div></div></div></div>
-  <div class="home-card streak-card"><h2><span class="home-heading-icon">✦</span>Çalışma Serisi</h2><div class="streak-bubble"><strong id="streakDays">0</strong> gün ✨</div><img class="panda-sticker-img streak-panda" src="assets/panda-plush.webp" alt="Pofuduk panda"><p>Her gün minicik bir adım!</p></div>
-  <div class="home-card overall-card"><h2><span class="home-heading-icon">▥</span>Genel İlerleme</h2><div class="overall-content"><div class="overall-ring" id="overallRing"><strong id="overallPercent">0%</strong></div><div class="overall-legend"><div>🟢 Öğrenildi <b id="homeLearned">0</b></div><div>🌸 Öğreniliyor <b id="homeLearning">0</b></div><div>📚 Toplam <b id="homeAll">0</b></div></div></div><img class="panda-sticker-img chart-panda-progress" src="assets/panda-plush.webp" alt="Pofuduk panda"></div>
+  <div class="home-card streak-card"><h2><span class="home-heading-icon">✦</span>Çalışma Serisi</h2><div class="streak-bubble"><strong id="streakDays">0</strong> gün ✨</div><div class="panda-sticker-img streak-panda" aria-label="Panda">🐼</div><p>Her gün minicik bir adım!</p></div>
+  <div class="home-card overall-card"><h2><span class="home-heading-icon">▥</span>Genel İlerleme</h2><div class="overall-content"><div class="overall-ring" id="overallRing"><strong id="overallPercent">0%</strong></div><div class="overall-legend"><div>🟢 Öğrenildi <b id="homeLearned">0</b></div><div>🌸 Öğreniliyor <b id="homeLearning">0</b></div><div>📚 Toplam <b id="homeAll">0</b></div></div></div><div class="panda-sticker-img chart-panda-progress" aria-label="Panda">🐼</div></div>
   <div class="home-card set-card"><h2><span class="home-heading-icon">♧</span>Set İlerlemesi</h2><select id="homeSetSelect" class="field"></select><div class="set-progress-track"><div id="homeSetBar"></div></div><div class="set-progress-caption"><span id="homeSetCount">0 / 0 kart</span><b id="homeSetPercent">0%</b></div></div>
-  <div class="home-card week-card"><h2><span class="home-heading-icon">▦</span>Haftalık Çalışma</h2><div class="week-chart" id="weekChart"></div><img class="panda-sticker-img chart-panda-weekly" src="assets/panda-plush.webp" alt="Pofuduk panda"></div>
-  <div class="home-card distribution-card"><h2><span class="home-heading-icon">◕</span>Öğrenme Dağılımı</h2><div class="distribution-content"><div class="home-pie" id="homePie"><strong id="homePiePercent">0%</strong></div><div class="overall-legend"><div>🌸 Öğrenildi <b id="pieLearned">0</b></div><div>💜 Öğreniliyor <b id="pieLearning">0</b></div><div>🌱 Yeni <b id="pieNew">0</b></div></div></div><img class="panda-sticker-img chart-panda-distribution" src="assets/panda-plush.webp" alt="Pofuduk panda"></div>
+  <div class="home-card week-card"><h2><span class="home-heading-icon">▦</span>Haftalık Çalışma</h2><div class="week-chart" id="weekChart"></div><div class="panda-sticker-img chart-panda-weekly" aria-label="Panda">🐼</div></div>
+  <div class="home-card distribution-card"><h2><span class="home-heading-icon">◕</span>Öğrenme Dağılımı</h2><div class="distribution-content"><div class="home-pie" id="homePie"><strong id="homePiePercent">0%</strong></div><div class="overall-legend"><div>🌸 Öğrenildi <b id="pieLearned">0</b></div><div>💜 Öğreniliyor <b id="pieLearning">0</b></div><div>🌱 Yeni <b id="pieNew">0</b></div></div></div><div class="panda-sticker-img chart-panda-distribution" aria-label="Panda">🐼</div></div>
  </div><button class="btn primary home-start" id="homeStart">▷ Çalışmaya Başla ✨</button>
 </section>
 <section class="panel" id="study">
