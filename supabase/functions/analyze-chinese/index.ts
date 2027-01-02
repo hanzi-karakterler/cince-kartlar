@@ -16,9 +16,9 @@ function splitIntoBatches(input:string):string[]{
  if(current)batches.push(current);
  return batches.length?batches:[input.slice(0,500)];
 }
-async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxTokens:number){
+async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxTokens:number,temperature=0.1){
  const request=async(tokenLimit:number)=>{
-  const response=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Authorization":`Bearer ${apiKey}`,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-4o-mini",temperature:0.1,max_tokens:tokenLimit,response_format:{type:"json_object"},messages:[{role:"system",content:systemPrompt},{role:"user",content:JSON.stringify(userData)}]})});
+  const response=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Authorization":`Bearer ${apiKey}`,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-4o-mini",temperature,max_tokens:tokenLimit,response_format:{type:"json_object"},messages:[{role:"system",content:systemPrompt},{role:"user",content:JSON.stringify(userData)}]})});
   if(!response.ok){const detail=await response.text();console.error("OpenAI error",response.status,detail);throw new Error("AI sağlayıcısı isteği tamamlayamadı ("+response.status+").");}
   return await response.json();
  };
@@ -71,10 +71,19 @@ Deno.serve(async(req)=>{
   }
   if(mode==="practice-sentences"){
     const learnedWords=Array.isArray(knownWords)?knownWords.slice(0,250):[];
-    const referenceSentences=Array.isArray(knownSentences)?knownSentences.slice(0,30):[];
+    const referenceSentences=Array.isArray(knownSentences)?knownSentences.slice(-100):[];
     if(learnedWords.length<3)return Response.json({sentences:[],message:"En az 3 öğrenilmiş kelime gerekli."},{headers:cors});
-    const result=await askAI(apiKey,`Sen Mandarin Çince öğretmenisin. Öğrencinin ÖĞRENDİĞİ kelimeleri kullanarak yalnızca 1 yeni ve doğal Mandarin cümlesi üret. Mümkün olduğunca verilen kelimeleri kullan; her cümlede en az 2 öğrenilmiş kelime olsun. Verilen örnek cümlelerin uzunluğunu, dilbilgisi yapılarını, sözcük çeşitliliğini ve genel zorluk düzeyini taklit et; cümleleri kopyalama. Örnekler yoksa HSK 3-4 civarında, kısa-orta uzunlukta cümleler üret. Öğrencinin bilmediği çok sayıda yeni kelime ekleme; zorunlu yeni kelimeleri basit ve bağlamdan anlaşılır tut. Cümleler birbirinden farklı olsun. Her cümle için doğru ton işaretli pinyin ve doğal Türkçe çeviri ver. JSON: {"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`,{learnedWords,referenceSentences},3500);
-    return Response.json({sentences:Array.isArray(result.sentences)?result.sentences.slice(0,1):[]},{headers:cors});
+    const variation=Number((await req.clone().json()).variation)||0;
+    const normalizeSentence=(s:string)=>s.trim().replace(/[。！？!?；;，,、\\s]/g,"");
+    const previous=new Set(referenceSentences.filter((s:string)=>typeof s==="string").map((s:string)=>normalizeSentence(s)));
+    const prompt=`Sen Mandarin Çince öğretmenisin. Yalnızca 1 adet yepyeni, doğal ve öğretici Mandarin cümlesi üret. Öğrencinin öğrendiği kelimelerden en az 2 tanesini doğal biçimde kullan. KESİNLİKLE şu önceki cümleleri tekrar etme veya küçük değişikliklerle yeniden yazma: ${JSON.stringify(referenceSentences)}. Öncekilerden farklı bir dilbilgisi yapısı, iletişim amacı ve konu seç. Aynı başlangıç kalıbını ve kelime sırasını kullanma. Varyasyon kodu: ${variation}. HSK 3-4 düzeyinde kısa-orta uzunlukta cümle kur; gereksiz yeni kelime ekleme. Ton işaretli doğru pinyin ve doğal Türkçe çeviri ver. JSON: {"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
+    let result=await askAI(apiKey,prompt,{learnedWords,referenceSentences,variation},3500,0.85);
+    let fresh=(Array.isArray(result.sentences)?result.sentences:[]).filter((x:any)=>typeof x.chinese_sentence==="string"&&!previous.has(normalizeSentence(x.chinese_sentence)));
+    if(!fresh.length){
+      result=await askAI(apiKey,prompt+" Önceki yanıtın da tekrar olmamasına özellikle dikkat et. Tamamen farklı bir cümle üret.",{learnedWords,referenceSentences,variation:variation+1},3500,0.95);
+      fresh=(Array.isArray(result.sentences)?result.sentences:[]).filter((x:any)=>typeof x.chinese_sentence==="string"&&!previous.has(normalizeSentence(x.chinese_sentence)));
+    }
+    return Response.json({sentences:fresh.slice(0,1)},{headers:cors});
   }
   if(typeof text!=="string"||!text.trim())return Response.json({error:"Çince metin gerekli."},{status:400,headers:cors});
   if(text.length>12000)return Response.json({error:"Metin en fazla 12.000 karakter olabilir."},{status:400,headers:cors});
