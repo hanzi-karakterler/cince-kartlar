@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
-const system = `Mandarin Çince metin analizcisisin. Verilen metin parçasında açıkça bulunan anlamlı Çince kelime ve kalıpları mümkün olduğunca eksiksiz çıkar; her parçada en fazla 8 anlamlı kelime veya kalıp çıkar; metindeki önemli ve öğretici ifadeleri atlama. Tek başına duran tek Çince karakterleri veya harfleri kelime diye çıkarma; yalnızca en az iki Hanzi karakterinden oluşan gerçek kelime ve kalıpları seç. Tekrar, parçacık (的、了、吗 vb.) veya anlamsız alt parça ekleme. knownWords içindekileri çıkar. Her kelimede word, ton işaretli pinyin, kısa Türkçe turkish, hsk ve metinden kısa context ver. Metinden en fazla 1 öğretici cümle seç; yoksa sentences boş dizi olsun. Sadece geçerli JSON döndür: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}],"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
-const reviewSystem = `İkinci tur Mandarin Çince sözlük denetçisisin. Orijinal metni baştan sona yeniden tara. İlk turda çıkarılmış kelimeler dışında unutulmuş, metinde gerçekten bulunan anlamlı sözcükleri, fiilleri, isimleri, sıfatları, zarfları ve öğretici kalıpları bul. Tek başına duran tek Çince karakterleri veya harfleri kelime olarak ekleme; yalnızca en az iki Hanzi karakterinden oluşan gerçek kelimeleri ve kalıpları seç. Yalnızca EKSİK olanları döndür. İlk listede veya knownWords içinde olanları tekrar etme. Dilbilgisi parçacıklarını, anlamsız alt parçaları ve metinde bulunmayan kelimeleri ekleme. Her kelime için word, pinyin (ton işaretli), turkish, hsk, context (orijinal tam cümle) alanlarını ver. Cümle üretme. JSON: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}]}.`;
+const system = `Mandarin Çince metin analizcisisin. Verilen metin parçasında açıkça bulunan anlamlı Çince kelime ve kalıpları mümkün olduğunca eksiksiz çıkar; her parçada en fazla 8 anlamlı kelime veya kalıp çıkar; metindeki önemli ve öğretici ifadeleri atlama. Tek başına duran tek Çince karakterleri veya harfleri kelime diye çıkarma; yalnızca en az iki Hanzi karakterinden oluşan gerçek kelime ve kalıpları seç. Tekrar, parçacık (的、了、吗 vb.) veya anlamsız alt parça ekleme. Her kelimede word, ton işaretli pinyin, kısa Türkçe turkish, hsk ve metinden kısa context ver. Metinden en fazla 1 öğretici cümle seç; yoksa sentences boş dizi olsun. Sadece geçerli JSON döndür: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}],"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
+const reviewSystem = `İkinci tur Mandarin Çince sözlük denetçisisin. Orijinal metni baştan sona yeniden tara. İlk turda çıkarılmış kelimeler dışında unutulmuş, metinde gerçekten bulunan anlamlı sözcükleri, fiilleri, isimleri, sıfatları, zarfları ve öğretici kalıpları bul. Tek başına duran tek Çince karakterleri veya harfleri kelime olarak ekleme; yalnızca en az iki Hanzi karakterinden oluşan gerçek kelimeleri ve kalıpları seç. Yalnızca EKSİK olanları döndür. İlk listede olanları tekrar etme. Dilbilgisi parçacıklarını, anlamsız alt parçaları ve metinde bulunmayan kelimeleri ekleme. Her kelime için word, pinyin (ton işaretli), turkish, hsk, context (orijinal tam cümle) alanlarını ver. Cümle üretme. JSON: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}]}.`;
 function splitIntoBatches(input:string):string[]{
  const batches:string[]=[];
  const units=input.split(/(?<=[。！？!?；;\n])/u).map(s=>s.trim()).filter(Boolean);
@@ -20,9 +20,9 @@ async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxToken
  try{return JSON.parse(content||"{}");}
  catch(error){console.error("OpenAI JSON parse failed",payload.choices?.[0]?.finish_reason,content.length);throw new Error("Bir metin parçasının analizi tamamlanamadı. Daha küçük parçalarla yeniden deneyin.");}
 }
-async function analyzeAndReview(apiKey:string,chunk:string,knownWords:string[],knownSentences:string[]){
+async function analyzeAndReview(apiKey:string,chunk:string){
  // First pass extracts the main vocabulary and one useful sentence.
- const first=await askAI(apiKey,system,{text:chunk,knownWords,knownSentences},3000);
+ const first=await askAI(apiKey,system,{text:chunk},3000);
  const firstWords=Array.isArray(first.words)?first.words:[];
  const firstSentences=Array.isArray(first.sentences)?first.sentences:[];
  // Second pass independently checks the same source chunk for meaningful omissions.
@@ -32,7 +32,7 @@ async function analyzeAndReview(apiKey:string,chunk:string,knownWords:string[],k
   const review=await askAI(
    apiKey,
    reviewSystem,
-   {text:chunk,firstPassWords:firstWords,knownWords},
+   {text:chunk,firstPassWords:firstWords},
    2200
   );
   reviewWords=Array.isArray(review.words)?review.words:[];
@@ -107,23 +107,21 @@ Deno.serve(async(req)=>{
     const result=await askAI(apiKey,`Sen Mandarin Çincesi dilbilgisi öğretmenisin. Türkçe açıkla. Metindeki önemli gramer yapılarını (ör. 把、被、了、过、着、虽然…但是、因为…所以、即使…也), cümle yapısını ve bağlaçları belirle. Her yapı için metinden orijinal örnek, pinyin, Türkçe anlam ve seviyeye uygun açıklama ver. Metinde bulunmayan yapıyı varmış gibi gösterme. JSON döndür: {"grammar":[{"pattern":"...","explanation_tr":"...","example":"...","pinyin":"...","translation":"..."}],"sentence_analysis":[{"sentence":"...","structure_tr":"..."}]}`,{text},3500);
    return Response.json({result},{headers:cors});
   }
-  const wordsKnown=Array.isArray(knownWords)?knownWords.slice(0,3000):[];
-  const sentencesKnown=Array.isArray(knownSentences)?knownSentences.slice(0,1000):[];
   const batches=splitIntoBatches(text);const results:any[]=[];
   // Process up to three small batches concurrently to reduce total analysis time.
   // Keep concurrency bounded to avoid rate limits and oversized Edge Function workloads.
   for(let i=0;i<batches.length;i+=3){
    const group=batches.slice(i,i+3);
-   const completed=await Promise.all(group.map(chunk=>analyzeAndReview(apiKey,chunk,wordsKnown,sentencesKnown)));
+   const completed=await Promise.all(group.map(chunk=>analyzeAndReview(apiKey,chunk)));
    results.push(...completed);
   }
-  const seenWords=new Set(wordsKnown.map((w:string)=>w.trim()));const words:any[]=[];
+  const seenWords=new Set<string>();const words:any[]=[];
   for(const result of results)for(const item of(Array.isArray(result.words)?result.words:[])){
    const key=typeof item.word==="string"?item.word.trim():"";if(!key||seenWords.has(key))continue;
    seenWords.add(key);words.push({...item,word:key});
   }
   const normalize=(s:string)=>s.trim().replace(/[。！？!?；;，,、\s]/g,"");
-  const seenSentences=new Set(sentencesKnown.map((s:string)=>normalize(s)));const sentences:any[]=[];
+  const seenSentences=new Set<string>();const sentences:any[]=[];
   for(const result of results)for(const item of(Array.isArray(result.sentences)?result.sentences:[])){
    const key=typeof item.chinese_sentence==="string"?item.chinese_sentence.trim():"";const normalized=normalize(key);
    if(!key||seenSentences.has(normalized))continue;seenSentences.add(normalized);sentences.push({...item,chinese_sentence:key});
