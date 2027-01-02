@@ -1547,15 +1547,26 @@ const resetSwipe=()=>{
 const finishSwipe=dx=>{
  if(Math.abs(dx)<70){resetSwipe();return}
  suppressCardClick=true;
- studyCard.style.transition='transform .32s cubic-bezier(.22,.75,.25,1),opacity .32s ease';
  const distance=Math.max(window.innerWidth*1.25,studyCard.getBoundingClientRect().width*2.2);
- studyCard.style.transform='translate3d('+(dx>0?distance:-distance)+'px,0,0) rotate('+(dx>0?'18':'-18')+'deg) scale(.92)';
- studyCard.style.opacity='0';
- setTimeout(()=>{
-  studyCard.style.transition='none';studyCard.style.transform='';studyCard.style.opacity='';studyCard.style.borderColor='';
-  requestAnimationFrame(()=>studyCard.style.transition='transform .2s ease,box-shadow .2s ease');
-  setKnowledgeBySwipe(dx>0?'learned':'learning');
- },330);
+ const from=studyCard.style.transform||'translate3d(0,0,0)';
+ const to='translate3d('+(dx>0?distance:-distance)+'px,0,0) rotate('+(dx>0?'18':'-18')+'deg) scale(.92)';
+ studyCard.style.transition='none';
+ void studyCard.offsetWidth;
+ if(typeof studyCard.animate==='function'){
+  const animation=studyCard.animate([{transform:from,opacity:studyCard.style.opacity||'1'},{transform:to,opacity:0}],{duration:360,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
+  animation.onfinish=()=>{
+   animation.cancel();
+   studyCard.style.transition='none';studyCard.style.transform='';studyCard.style.opacity='';studyCard.style.borderColor='';
+   setKnowledgeBySwipe(dx>0?'learned':'learning');
+  };
+ }else{
+  studyCard.style.transition='transform .36s cubic-bezier(.22,.75,.25,1),opacity .36s ease';
+  requestAnimationFrame(()=>{studyCard.style.transform=to;studyCard.style.opacity='0'});
+  setTimeout(()=>{
+   studyCard.style.transition='none';studyCard.style.transform='';studyCard.style.opacity='';studyCard.style.borderColor='';
+   setKnowledgeBySwipe(dx>0?'learned':'learning');
+  },380);
+ }
 };
 studyCard.addEventListener('touchstart',e=>{
  if(e.touches.length!==1){resetSwipe();return}
