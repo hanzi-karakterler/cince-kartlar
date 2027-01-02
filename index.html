@@ -572,6 +572,38 @@ body:before{display:none!important}
 }
 </style>
 
+
+<style id="hanzi-reference-final-polish">
+/* Keep the learning screen visually aligned with the supplied reference. */
+header.hero-header{display:none!important}
+.shell{width:min(100%,1320px)!important;max-width:1320px!important;padding:28px 30px 48px!important}
+#appView>nav{
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ width:100%!important;max-width:100%!important;margin:0 auto 14px!important;padding:0 0 8px!important;
+ border:0!important;border-bottom:2px solid rgba(181,154,100,.72)!important;
+ border-radius:0!important;background:rgba(247,241,225,.3)!important;box-shadow:none!important;
+}
+#appView>nav:after{left:8%!important;right:8%!important;bottom:-8px!important;height:8px!important;opacity:.9!important}
+#appView>nav .tab{
+ padding:7px 13px!important;border:1px solid rgba(183,154,97,.58)!important;
+ border-radius:18px!important;background:rgba(249,244,229,.86)!important;
+ color:#31513b!important;font:700 12px Georgia,serif!important;box-shadow:0 2px 5px #66563b12!important;
+}
+#appView>nav .tab.active{background:linear-gradient(135deg,#66866b,#315f42)!important;color:#fff9e9!important;border-color:#d6b978!important}
+#study .stats{gap:18px!important}
+#study .stat{backdrop-filter:blur(2px)!important}
+#study .study-top{margin-top:31px!important}
+#study .card{min-height:350px!important}
+#study .answer-row{margin-top:17px!important}
+@media(max-width:760px){
+ .shell{padding:16px 12px 34px!important}
+ #appView>nav{justify-content:flex-start!important;overflow-x:auto!important;flex-wrap:nowrap!important;gap:5px!important;padding-bottom:10px!important}
+ #appView>nav .tab{flex:0 0 auto!important;white-space:nowrap!important;padding:7px 10px!important;font-size:11px!important}
+ #study .stats{gap:7px!important}
+ #study .study-top{margin-top:26px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="shell">
