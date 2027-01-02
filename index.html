@@ -1313,23 +1313,33 @@ function reveal(){if(!current())return;if(face===0){face=1;speak()}else if(face=
 async function setKnowledgeBySwipe(status){
   const c=current();if(!c)return;
   const previous=c.knowledge_status||'new';
+  const previousIndex=index;
   c.knowledge_status=status;
+  render();
   try{
-   await upsert(c);
+   const {data,error}=await supabase.from('flashcards')
+    .update({knowledge_status:status})
+    .eq('id',c.id).eq('user_id',user.id).select().single();
+   if(error)throw error;
+   const rowIndex=rows.findIndex(x=>x.id===c.id);
+   if(rowIndex>=0)rows[rowIndex]=data;
    face=0;
-   // Keep the active study session inside the selected deck and status filter.
    queue=queue.filter(id=>{
     if(id===c.id)return false;
     const item=rows.find(x=>x.id===id);if(!item)return false;
     if(queueDeck!=='all'&&(item.deck_name||'Varsayılan deste')!==queueDeck)return false;
     if(queueFilter==='new'&&(item.knowledge_status||'new')!=='new')return false;
     if(queueFilter==='learning'&&item.knowledge_status!=='learning')return false;
-    if(queueFilter==='learned'&&!(item.knowledge_status==='learned'||(item.state===2&&item.reps>=3)))return false;
+    if(queueFilter==='learned'&&item.knowledge_status!=='learned')return false;
     return true;
    });
-   index=Math.min(index,Math.max(0,queue.length-1));
-   render();notify(status==='learned'?'Kelime öğrenildi olarak kaydedildi.':'Kelime öğreniliyor olarak kaydedildi.',true);
-  }catch(e){c.knowledge_status=previous;notify('Durum kaydedilemedi: '+e.message);alert(e.message)}
+   index=Math.min(previousIndex,Math.max(0,queue.length-1));
+   render();
+   notify(status==='learned'?'✓ Öğrenildi olarak kaydedildi.':'Kelime öğreniliyor olarak kaydedildi.',true);
+  }catch(e){
+   c.knowledge_status=previous;index=previousIndex;render();
+   notify('Durum kaydedilemedi: '+e.message);alert('Durum kaydedilemedi: '+e.message);
+  }
  }
 async function rate(ratingName){
  let c=current();if(!c||face<2){alert('Önce Türkçe anlamı aç.');return}
