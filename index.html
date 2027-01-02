@@ -986,6 +986,9 @@ input,select,textarea,.field{
 #practiceCards .deck .muted[hidden]{display:none!important}
 #practiceCards .deck .muted:not([hidden]){display:block!important}
 
+/* Pinyin in generated sentence practice must stay hidden until the second reveal */
+#practiceCards .deck .practice-pinyin{display:none!important}
+#practiceCards .deck .practice-pinyin.is-revealed{display:block!important}
 </style>
 </head>
 <body>
@@ -1178,11 +1181,11 @@ function renderPracticeSentences(){
   const card=document.createElement('div');card.className='deck';card.style.display='block';card.style.marginTop='12px';
   const title=document.createElement('div');title.className='muted';title.textContent='Cümle '+(i+1);
   const zh=document.createElement('div');zh.textContent=item.chinese_sentence;zh.style.fontSize='23px';zh.style.fontWeight='800';zh.style.textAlign='center';zh.style.padding='18px 8px';zh.style.filter='blur(7px)';zh.style.userSelect='none';zh.style.cursor='pointer';zh.title='Karakterleri açmak için dokun';zh.tabIndex=0;zh.setAttribute('role','button');
-  const py=document.createElement('div');py.className='muted';py.textContent=item.pinyin||'';py.style.textAlign='center';py.hidden=true;
+  const py=document.createElement('div');py.className='muted practice-pinyin';py.textContent=item.pinyin||'';py.style.textAlign='center';py.hidden=true;
   const tr=document.createElement('div');tr.textContent=item.turkish||'';tr.style.textAlign='center';tr.style.marginTop='8px';tr.hidden=true;
   const status=document.createElement('p');status.className='tiny';status.style.textAlign='center';status.textContent='Bulanık metni sesli okumaya çalış. Dokununca karakterler açılır.';
   let stage=0;
-  const reveal=()=>{stage=(stage+1)%3;if(stage===0){zh.style.filter='blur(7px)';py.hidden=true;tr.hidden=true;status.textContent='Tekrar sesli okumayı dene.';}else if(stage===1){zh.style.filter='none';py.hidden=true;tr.hidden=true;status.textContent='Karakterleri incele. Pinyini görmek için tekrar dokun.';}else{zh.style.filter='none';py.hidden=false;tr.hidden=false;status.textContent='Pinyin ve Türkçe anlam açıldı.';}};
+  const reveal=()=>{stage=(stage+1)%3;if(stage===0){zh.style.filter='blur(7px)';py.classList.remove('is-revealed');py.hidden=true;tr.hidden=true;status.textContent='Tekrar sesli okumayı dene.';}else if(stage===1){zh.style.filter='none';py.classList.remove('is-revealed');py.hidden=true;tr.hidden=true;status.textContent='Karakterleri incele. Pinyini görmek için tekrar dokun.';}else{zh.style.filter='none';py.hidden=false;py.classList.add('is-revealed');tr.hidden=false;status.textContent='Pinyin ve Türkçe anlam açıldı.';}};
   zh.onclick=reveal;zh.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal()}};
   const actions=document.createElement('div');actions.className='row';
   const listen=document.createElement('button');listen.className='btn';listen.textContent='◖ Dinle';listen.onclick=()=>speakChinese(item.chinese_sentence,sentenceSpeechRate);
