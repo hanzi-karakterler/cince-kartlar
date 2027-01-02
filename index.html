@@ -1205,22 +1205,15 @@ $('analyzeText').onclick=async()=>{
   const knownSentences=sentenceRows.map(x=>x.chinese_sentence).filter(Boolean);
   // Send small independent requests from the browser so one long Edge Function
   // invocation cannot exceed Supabase's compute/time budget.
+  // Keep only Hanzi text and Chinese punctuation; ignore Turkish explanations/headings.
+  const chineseOnly=(raw.match(/[\\u3400-\\u9fff，。！？；：、“”‘’（）《》【】…—·\\s]+/gu)||[])
+   .join(' ')
+   .replace(/\\s+/g,' ')
+   .trim();
+  if(!chineseOnly)throw new Error('Metinde analiz edilecek Çince karakter bulunamadı.');
+  // Group Chinese text into larger fixed-size requests.
   const analysisChunks=[];
-  const units=raw.split(/(?<=[。！？!?；;\\n])/u).map(s=>s.trim()).filter(Boolean);
-  let currentChunk='';
-  for(const unit of units){
-   for(let i=0;i<unit.length;i+=200){
-    const piece=unit.slice(i,i+200);
-    if(currentChunk && currentChunk.length+piece.length>200){
-     analysisChunks.push(currentChunk);
-     currentChunk='';
-    }
-    currentChunk+=piece;
-   }
-   if(currentChunk && currentChunk.length<200)currentChunk+=' ';
-  }
-  if(currentChunk.trim())analysisChunks.push(currentChunk.trim());
-  if(!analysisChunks.length)analysisChunks.push(raw.slice(0,200));
+  for(let i=0;i<chineseOnly.length;i+=500)analysisChunks.push(chineseOnly.slice(i,i+500));
   const data={words:[],sentences:[]};
   const seenWords=new Set(knownWords.map(w=>String(w).trim()));
   const seenSentences=new Set(knownSentences.map(s=>String(s).trim()));
