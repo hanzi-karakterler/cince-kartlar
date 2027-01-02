@@ -1206,7 +1206,7 @@ $('analyzeText').onclick=async()=>{
   // Send small independent requests from the browser so one long Edge Function
   // invocation cannot exceed Supabase's compute/time budget.
   // Keep only Hanzi text and Chinese punctuation; ignore Turkish explanations/headings.
-  const chineseOnly=(raw.match(/[\\u3400-\\u9fff，。！？；：、“”‘’（）《》【】…—·\\s]+/gu)||[])
+  const chineseOnly=(raw.match(/[\u3400-\u9fff，。！？；：、“”‘’（）《》【】…—·\s]+/gu)||[])
    .join(' ')
    .replace(/\\s+/g,' ')
    .trim();
