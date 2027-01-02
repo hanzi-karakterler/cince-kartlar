@@ -3,18 +3,18 @@ const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"
 const system = `Mandarin Çince sözlük çıkarma motorusun. Metindeki anlamlı kelime ve kalıpları mümkün olduğunca eksiksiz çıkar; sayı sınırı koyma. İsim, fiil, sıfat, zarf, zaman/yer ifadeleri, modal fiiller, anlamlı tek karakterli sözcükler (人、书、家、看、想、买、吃、去) ve öğretici kalıpları dahil et. 学习、重要、终于 gibi sözcükleri anlamsız parçalara ayırma. 的、了、着、过、吗、呢、吧、啊 gibi parçacıkları tek başına kart yapma. Tekrarları ve knownWords içindekileri çıkar. Daha uzun bağımsız kelimeyi içinde bilinen karakter var diye eleme. Metinde olmayan kelime ekleme. Her kelime için word, ton işaretli pinyin, kısa Türkçe turkish, hsk ve orijinal tam cümle context alanlarını ver. Metinden öğretici cümleler de seç; chinese_sentence, pinyin, turkish alanları olsun. knownSentences tekrar etme. JSON: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}],"sentences":[{"chinese_sentence":"...","pinyin":"...","turkish":"..."}]}.`;
 const reviewSystem = `İkinci tur Mandarin Çince sözlük denetçisisin. Orijinal metni baştan sona yeniden tara. İlk turda çıkarılmış kelimeler dışında unutulmuş, metinde gerçekten bulunan anlamlı sözcükleri, fiilleri, isimleri, sıfatları, zarfları, anlamlı tek karakterli kelimeleri ve öğretici kalıpları bul. Yalnızca EKSİK olanları döndür. İlk listede veya knownWords içinde olanları tekrar etme. Dilbilgisi parçacıklarını, anlamsız alt parçaları ve metinde bulunmayan kelimeleri ekleme. Her kelime için word, pinyin (ton işaretli), turkish, hsk, context (orijinal tam cümle) alanlarını ver. Cümle üretme. JSON: {"words":[{"word":"...","pinyin":"...","turkish":"...","hsk":"...","context":"..."}]}.`;
 function splitIntoBatches(input:string):string[]{
- const units=input.match(/[^。！？!?；;\\n]+[。！？!?；;]?|[^。！？!?；;\\n]+/g)?.map(s=>s.trim()).filter(Boolean)??[];
  const batches:string[]=[];let current="";
+ const units=input.match(/[^。！？!?；;\\n]+[。！？!?；;]?|[^\\n]+/g)?.map(s=>s.trim()).filter(Boolean)??[];
  for(const unit of units){
   let parts=[unit];
-  if(unit.length>650){parts=[];for(let i=0;i<unit.length;i+=650)parts.push(unit.slice(i,i+650));}
+  if(unit.length>240){parts=[];for(let i=0;i<unit.length;i+=240)parts.push(unit.slice(i,i+240));}
   for(const part of parts){
-   if(current&&current.length+part.length+1>650){batches.push(current);current="";}
+   if(current&&current.length+part.length+1>240){batches.push(current);current="";}
    current=current?current+"\\n"+part:part;
   }
  }
  if(current)batches.push(current);
- return batches.length?batches:[input.slice(0,650)];
+ return batches.length?batches:[input.slice(0,240)];
 }
 async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxTokens:number,temperature=0.1){
  const request=async(tokenLimit:number)=>{
@@ -27,14 +27,14 @@ async function askAI(apiKey:string,systemPrompt:string,userData:unknown,maxToken
  try{return JSON.parse(content||"{}");}
  catch(firstError){
   console.error("OpenAI JSON parse failed; retrying",payload.choices?.[0]?.finish_reason,content.length);
-  payload=await request(2600);
+  payload=await request(2200);
   content=payload.choices?.[0]?.message?.content||"";
   try{return JSON.parse(content||"{}");}
-  catch(secondError){console.error("OpenAI JSON parse failed after retry",payload.choices?.[0]?.finish_reason,content.slice(-500));throw new Error("AI yanıtı iki denemede de tamamlanmış JSON olarak alınamadı. Metni daha küçük parçalara bölerek tekrar deneyin.");}
+  catch(secondError){console.error("OpenAI JSON parse failed after retry",payload.choices?.[0]?.finish_reason,content.slice(-500));throw new Error("AI JSON yanıtı tamamlanamadı (finish_reason: "+(payload.choices?.[0]?.finish_reason||"bilinmiyor")+", karakter: "+content.length+").");}
  }
 }
 async function analyzeAndReview(apiKey:string,chunk:string,knownWords:string[],knownSentences:string[]){
- const first=await askAI(apiKey,system,{text:chunk,knownWords,knownSentences},2500);
+ const first=await askAI(apiKey,system,{text:chunk,knownWords,knownSentences},1800);
  return {words:Array.isArray(first.words)?first.words:[],sentences:Array.isArray(first.sentences)?first.sentences:[]};
 }
 Deno.serve(async(req)=>{
@@ -93,8 +93,8 @@ Deno.serve(async(req)=>{
   const sentencesKnown=Array.isArray(knownSentences)?knownSentences.slice(0,1000):[];
   const batches=splitIntoBatches(text);const results:any[]=[];
   // Process a few small batches concurrently to stay within the Edge Function time limit.
-  for(let i=0;i<batches.length;i+=3){
-   const group=batches.slice(i,i+3);
+  for(let i=0;i<batches.length;i+=2){
+   const group=batches.slice(i,i+2);
    const completed=await Promise.all(group.map(chunk=>analyzeAndReview(apiKey,chunk,wordsKnown,sentencesKnown)));
    results.push(...completed);
   }
