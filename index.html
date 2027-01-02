@@ -1314,12 +1314,15 @@ function reveal(){if(!current())return;if(face===0){face=1;speak()}else if(face=
 async function setKnowledgeBySwipe(status){
   const c=current();if(!c)return;
   const previous=c.knowledge_status||'new';
+  const previousReview=c.last_review||null;
   const previousIndex=index;
+  const reviewedAt=iso(now());
   c.knowledge_status=status;
+  c.last_review=reviewedAt;
   render();
   try{
    const {data,error}=await supabase.from('flashcards')
-    .update({knowledge_status:status})
+    .update({knowledge_status:status,last_review:reviewedAt})
     .eq('id',c.id).eq('user_id',user.id).select().single();
    if(error)throw error;
    const rowIndex=rows.findIndex(x=>x.id===c.id);
