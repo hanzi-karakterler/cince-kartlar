@@ -981,6 +981,11 @@ input,select,textarea,.field{
  box-sizing:border-box!important;text-align:center!important;
 }
 
+
+/* Listening practice: keep pinyin hidden until the learner reveals it */
+#practiceCards .deck .muted[hidden]{display:none!important}
+#practiceCards .deck .muted:not([hidden]){display:block!important}
+
 </style>
 </head>
 <body>
