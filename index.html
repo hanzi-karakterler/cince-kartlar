@@ -993,6 +993,39 @@ input,select,textarea,.field{
 /* Soft Chinese-inspired theme: warm rice paper, celadon jade and muted cinnabar */
 
 /* Final palette overrides: rice paper, celadon and muted cinnabar */
+
+/* Hard override of legacy neon theme rules */
+html,body{background:#f3f1e8!important;background-image:none!important;color:#35443d!important}
+body:before,body:after{display:none!important;content:none!important}
+#appView,#home,.shell{background:transparent!important;background-image:none!important}
+#home .home-card,#home .home-card.today-card,#home .home-card.streak-card,
+#home .home-card.overall-card,#home .home-card.set-card,#home .home-card.week-card,
+#home .home-card.distribution-card{
+ background:#fbf9f2!important;background-image:none!important;
+ border:1px solid #dfe4d8!important;border-radius:24px!important;
+ box-shadow:0 5px 16px rgba(62,83,67,.08)!important;
+ color:#35443d!important
+}
+#home .home-card h2,#home .home-card h2 *{color:#526e5d!important;text-shadow:none!important}
+#home .home-card p,#home .home-card span:not(.home-heading-icon),
+#home .home-card small,#home .home-card b,#home .home-card strong{color:#52645a!important;text-shadow:none!important}
+#home .home-card:before,#home .home-card:after{display:none!important;content:none!important}
+#home .home-heading-icon{background:#e8eee5!important;color:#718f7b!important;border:1px solid #d8e1d7!important;box-shadow:none!important}
+#home .today-tasks div{background:#f2f4ed!important;background-image:none!important;border:1px solid #e0e5da!important;box-shadow:none!important;color:#52645a!important}
+#home .today-ring{background:conic-gradient(#829d89 0 72%,#e5e8df 72% 100%)!important;box-shadow:none!important}
+#home .today-ring>div,#home .donut-hole{background:#fbf9f2!important;background-image:none!important}
+#home .streak-bubble{background:#e8eee5!important;background-image:none!important;border:2px solid #d4e0d3!important;color:#526e5d!important;box-shadow:none!important}
+#home .set-progress-track,#home .hsk-track{background:#e7e9df!important;box-shadow:none!important}
+#home .set-progress-track>div,#home .hsk-fill{background:#8da995!important;box-shadow:none!important}
+#home .week-chart{background:#f5f5ee!important;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 34px,#e6e8df 35px)!important;border:1px solid #dfe3d8!important}
+#home .week-bar{background:#a4b9a7!important;box-shadow:none!important}
+#home .week-col.today .week-bar{background:#bd8973!important}
+#home .home-pie{box-shadow:none!important}
+#home .home-start{background:#718f7b!important;background-image:none!important;border:1px solid #718f7b!important;box-shadow:none!important;color:#fffdf7!important}
+nav{background:#f8f7f0!important;background-image:none!important;border:1px solid #e1e4d9!important;box-shadow:0 3px 10px rgba(62,83,67,.07)!important}
+.tab,.btn,.tab.active,.btn.primary{background:#fdfbf5!important;background-image:none!important;color:#52645a!important;border:1px solid #dfe3d8!important;box-shadow:none!important}
+.tab.active,.btn.primary{background:#718f7b!important;color:#fffdf7!important}
+
 html,body{background:#f3f1e8!important;color:#35443d!important}
 body{background-image:radial-gradient(ellipse at 12% 8%,#e4ece4 0,transparent 38%),radial-gradient(ellipse at 88% 22%,#f0e9dc 0,transparent 35%),linear-gradient(145deg,#f8f6ef 0%,#f2f1e8 52%,#edf1eb 100%)!important;background-attachment:fixed!important}
 .hero-header,.hero-header.hero-banner{background:#e6ede4!important;border:1px solid #d8e1d7!important;box-shadow:0 8px 24px #526c5b18!important}
