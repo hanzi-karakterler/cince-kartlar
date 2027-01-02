@@ -1198,7 +1198,7 @@ $('analyzeText').onclick=async()=>{
  $('analyzeText').disabled=true;$('analysisText').disabled=true;$('analysisFile').disabled=true;
  const progressWrap=$('analysisProgressWrap'),progressBar=$('analysisProgressBar'),progressValue=$('analysisProgressValue'),progressLabel=$('analysisProgressLabel');
  progressWrap.classList.remove('hidden');let progress=5;progressBar.style.width=progress+'%';progressValue.textContent=progress+'%';progressLabel.textContent='Metin hazırlanıyor…';
- const progressTimer=setInterval(()=>{if(progress<90){progress=Math.min(90,progress+Math.max(1,Math.round((90-progress)*.08)));progressBar.style.width=progress+'%';progressValue.textContent=progress+'%';progressLabel.textContent=progress<25?'Metin gönderiliyor…':progress<75?'Yapay zekâ analiz ediyor…':'Sonuç hazırlanıyor…'}},650);
+ const progressTimer=setInterval(()=>{if(progress<90){progress=Math.min(90,progress+Math.max(1,Math.round((90-progress)*.08)));progressBar.style.width=progress+'%';progressValue.textContent=progress+'%';/* Keep the per-chunk status label intact; the timer must not overwrite it. */}},650);
  $('analysisStatus').textContent='Yapay zekâ kelimeleri ve örnek cümleleri hazırlıyor…';
  try{
   const knownWords=rows.map(x=>x.hanzi).filter(Boolean);
