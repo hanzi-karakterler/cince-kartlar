@@ -79,9 +79,10 @@ Deno.serve(async(req)=>{
   const wordsKnown=Array.isArray(knownWords)?knownWords.slice(0,3000):[];
   const sentencesKnown=Array.isArray(knownSentences)?knownSentences.slice(0,1000):[];
   const batches=splitIntoBatches(text);const results:any[]=[];
-  // Process a few small batches concurrently to stay within the Edge Function time limit.
-  for(let i=0;i<batches.length;i+=1){
-   const group=batches.slice(i,i+1);
+  // Process up to three small batches concurrently to reduce total analysis time.
+  // Keep concurrency bounded to avoid rate limits and oversized Edge Function workloads.
+  for(let i=0;i<batches.length;i+=3){
+   const group=batches.slice(i,i+3);
    const completed=await Promise.all(group.map(chunk=>analyzeAndReview(apiKey,chunk,wordsKnown,sentencesKnown)));
    results.push(...completed);
   }
