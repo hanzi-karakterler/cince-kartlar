@@ -26,13 +26,20 @@ async function analyzeAndReview(apiKey:string,chunk:string,knownWords:string[],k
  const firstWords=Array.isArray(first.words)?first.words:[];
  const firstSentences=Array.isArray(first.sentences)?first.sentences:[];
  // Second pass independently checks the same source chunk for meaningful omissions.
- const review=await askAI(
-  apiKey,
-  reviewSystem,
-  {text:chunk,firstPassWords:firstWords,knownWords},
-  2200
- );
- const combined=[...firstWords,...(Array.isArray(review.words)?review.words:[])];
+ let reviewWords:any[]=[];
+ // The review pass is an enhancement, not a blocker. If it fails, keep the first-pass result.
+ try{
+  const review=await askAI(
+   apiKey,
+   reviewSystem,
+   {text:chunk,firstPassWords:firstWords,knownWords},
+   2200
+  );
+  reviewWords=Array.isArray(review.words)?review.words:[];
+ }catch(error){
+  console.error("Second-pass review failed; keeping first-pass words:",error);
+ }
+ const combined=[...firstWords,...reviewWords];
  const seen=new Set<string>();
  const words=combined.filter((item:any)=>{
   const key=typeof item.word==="string"?item.word.trim():"";
